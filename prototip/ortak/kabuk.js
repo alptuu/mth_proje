@@ -8,6 +8,13 @@ const EKRANLAR = [
   { id: "E7", dosya: "izleme.html", ad: "İzleme paneli", rol: "Yönetim" },
 ];
 
+// Rolün kısa adı (stil.css rengi buna göre seçer) ve simgesi
+const ROLLER = {
+  Aday: { kod: "aday", simge: "👤" },
+  İşveren: { kod: "isveren", simge: "💼" },
+  Yönetim: { kod: "yonetim", simge: "📊" },
+};
+
 const KARAR_ADLARI = {
   gorusme: "Görüşmeye çağrıldı",
   beklet: "Değerlendirme sürüyor",
@@ -61,17 +68,19 @@ function ilanSecici(select) {
 
 (function kabukKur() {
   const buEkran = document.body.dataset.ekran;
-  const roller = ["Aday", "İşveren", "Yönetim"];
   // Menü yalnızca içinde bulunulan rolü gösterir. Bu bir erişim kısıtlaması değildir;
   // gerçek üründe Bölüm 6'daki erişim modeli uygulanır.
   const buRol = EKRANLAR.find((e) => e.id === buEkran)?.rol; // giriş ekranında boş
-  const menu = roller
+  document.body.dataset.rol = ROLLER[buRol]?.kod || "giris";
+  if (buRol) document.title = `${buRol}: ${document.title}`;
+
+  const menu = Object.keys(ROLLER)
     .filter((rol) => rol === buRol)
     .map((rol) => {
       const baglar = EKRANLAR.filter((e) => e.rol === rol)
         .map((e) => `<a href="${e.dosya}" ${e.id === buEkran ? 'aria-current="page"' : ""}>${e.ad}</a>`)
         .join("");
-      return `<div class="menu-grup"><span>${rol} görünümü</span>${baglar}<a href="index.html">Görünüm değiştir</a></div>`;
+      return `<div class="menu-grup"><span class="rol-etiketi"><span aria-hidden="true">${ROLLER[rol].simge}</span> ${rol} görünümü</span>${baglar}<a href="index.html">Görünüm değiştir</a></div>`;
     })
     .join("");
 
