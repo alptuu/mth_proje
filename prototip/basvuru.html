@@ -25,7 +25,8 @@
 <body data-ekran="E2">
   <main>
     <h1>Başvuru</h1>
-    <p class="alt">Veri Analisti ilanına başvuruyorsun.</p>
+    <label for="ilan" style="margin-top:0">Hangi ilana başvuruyorsun?</label>
+    <select id="ilan" style="margin-bottom:18px"></select>
 
     <section class="kart" aria-labelledby="aydinlatma-baslik">
       <h2 id="aydinlatma-baslik">Verilerin nasıl kullanılacak?</h2>
@@ -137,7 +138,7 @@
       <label for="deneyim">Deneyim (yıl)</label>
       <input type="number" id="deneyim" min="0" max="50" aria-describedby="deneyim-not">
       <p class="alt" id="deneyim-not">Boş bırakırsan “bilinmiyor” olarak kaydedilir, sıfır sayılmaz.</p>
-      <label class="secim"><input type="checkbox" id="dil"> İngilizce biliyorum</label>
+      <label class="secim"><input type="checkbox" id="dil"> <span id="dil-adi"></span></label>
 
       <label class="secim"><input type="checkbox" required> Aydınlatma metnini okudum</label>
       <p class="riza-not">Bu kutu bir onay değil, metni gördüğünün teyididir. Başvurunun değerlendirilmesi için ayrıca bir izin vermen gerekmez; işleme dayanağımızı yukarıda açıkladık.</p>
@@ -151,7 +152,9 @@
   <script src="ortak/depo.js"></script>
   <script src="ortak/kabuk.js"></script>
   <script>
-    document.getElementById("beceriler").innerHTML = VERI.ilan.beceriler
+    const ilan = ilanSecici(document.getElementById("ilan"));
+    document.getElementById("dil-adi").textContent = `${ilan.dil} biliyorum`;
+    document.getElementById("beceriler").innerHTML = ilan.beceriler
       .map((b) => `<label class="secim"><input type="checkbox" name="beceri" value="${kacir(b)}"> ${kacir(b)}</label>`)
       .join("");
 
@@ -161,9 +164,10 @@
       const id = yeniAdayNo();
       depoEkle("basvurular", {
         id,
+        ilanId: ilan.id,
         beceriler: [...document.querySelectorAll("[name=beceri]:checked")].map((k) => k.value),
         deneyimYil: deneyim === "" ? null : Number(deneyim),
-        diller: document.getElementById("dil").checked ? ["İngilizce"] : [],
+        diller: document.getElementById("dil").checked ? [ilan.dil] : [],
         okulHam: null,
         okul: null,
         kaynak: "Platform formu",

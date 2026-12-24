@@ -93,7 +93,7 @@
       </div>
 
       <label for="metin" id="metin-etiket">Neyin yeniden incelenmesini istiyorsun?</label>
-      <textarea id="metin" required placeholder="Örneğin: Özgeçmişimde 4 yıllık veri analizi deneyimim var ancak sistemde eksik görünüyor; başvurumun yeniden incelenmesini istiyorum."></textarea>
+      <textarea id="metin" required></textarea>
       <p class="form-not">KVKK Madde 11 kapsamında, otomatik analiz sonucu oluşan durumlara itiraz etme ve eksik ya da yanlış bilgilerinin düzeltilmesini isteme hakkına sahipsin.</p>
 
       <button type="submit" id="gonder-btn">İtirazı gönder</button>
@@ -112,7 +112,7 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const aday = adaySecici(document.getElementById("secici"));
-    const ilan = VERI.ilan;
+    const ilan = adayinIlani(aday);
     const sonuc = skorHesapla(aday, ilan);
     const karar = sonKarar(aday.id);
 
@@ -194,8 +194,8 @@
         ? "Doğru bilgin nedir? Kısaca açıkla"
         : "Neyin yeniden incelenmesini istiyorsun?";
       metinAlani.placeholder = duzeltmeMi
-        ? "Örneğin: Deneyim sürem 5 yıl ve ileri düzey İngilizce biliyorum; kaydımın buna göre güncellenmesini istiyorum."
-        : "Örneğin: İlandaki SQL ve Python becerilerine sahibim; başvurumun bir uzman tarafından yeniden incelenmesini istiyorum.";
+        ? `Örneğin: Deneyim sürem 5 yıl ve ileri düzey ${ilan.dil} biliyorum; kaydımın buna göre güncellenmesini istiyorum.`
+        : `Örneğin: İlandaki ${ilan.beceriler[0]} ve ${ilan.beceriler[1]} becerilerine sahibim; başvurumun bir uzman tarafından yeniden incelenmesini istiyorum.`;
       gonderBtn.textContent = duzeltmeMi ? "Düzeltme talebini gönder" : "İtirazı gönder";
     }
 

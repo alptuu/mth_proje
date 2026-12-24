@@ -25,6 +25,9 @@
     <h1>İzleme paneli</h1>
     <p class="alt">Kararlar, itirazlar, veri kalitesi ve adillik göstergeleri. Adillik bölümü kişi değil, oran gösterir.</p>
 
+    <label for="ilan">İlan</label>
+    <select id="ilan" style="margin-bottom:18px"></select>
+
     <div class="izgara" id="kartlar" style="margin-bottom:18px"></div>
 
     <section class="kart">
@@ -35,6 +38,8 @@
         <strong>Grup büyüklüğü 20'nin altındaysa oran gösterilmez:</strong> küçük grupta tek bir adayın yer değiştirmesi oranı uçurur ve toplu sayı bile kişiyi ele verebilir.
       </p>
 
+      <p class="olcut" id="adillik-yok" hidden></p>
+      <div id="adillik-olcum">
       <div class="olcut">
         <strong>Ayrımcı etki oranı</strong> = grubun ilk 50 listesine girme oranı ÷ en yüksek orana sahip grubunki. Eşik <strong>≥ 0,80</strong> (dört beşte bir kuralı). Altına düşerse <em>inceleme başlar</em>.<br>
         <strong>Eşit fırsat farkı</strong> = kurulun uygun bulduğu adaylar içinde ilk listeye girenlerin oranı; gruplar arası en büyük fark. Eşik <strong>≤ 0,10</strong>. Aşılırsa <em>yapay zeka sıralaması durdurulur</em>.
@@ -48,6 +53,7 @@
 
       <div id="adillik-uyari" style="margin-top:14px"></div>
       <p class="kaynak">Kaynak: denetim tablosu (<code>VERI.denetim</code>), sentetik. “Uygun” sütunu bağımsız değerlendirme kurulunun kararıdır, modelin çıktısı değildir.</p>
+      </div>
     </section>
 
     <section class="kart">
@@ -58,12 +64,15 @@
 
     <section class="kart">
       <h2>Kayma (drift)</h2>
+      <p class="olcut" id="kayma-yok" hidden>Kayma yalnızca Veri Analisti ilanında ölçülür, çünkü referans dağılım o ilana aittir.</p>
+      <div id="kayma-olcum">
       <p class="aciklama">
         Girdi dağılımının eğitim/tasarım anındaki dağılımdan uzaklaşmasını PSI ile izliyoruz. Eşik <strong>PSI &gt; 0,20</strong> (B8).
         Aşağıdaki referans dağılım <strong>örnek veridir</strong>: prototipte geçmiş bir dönem bulunmadığı için ilk sürümün tasarım varsayımı referans alınmıştır.
       </p>
       <div class="tablo-kap"><table id="kayma"></table></div>
       <p class="kaynak" id="psi-sonuc"></p>
+      </div>
     </section>
 
     <section class="kart"><h2>Son kararlar</h2><div id="kararlar"></div></section>
@@ -78,9 +87,15 @@
     const EN_KUCUK_GRUP = 20; // Bu sayıdan küçük gruplarda oran gösterilmez (B6, B7)
     const ESIK = { ayrimciEtki: 0.8, esitFirsatFarki: 0.1, psi: 0.2 };
 
-    const { kararlar, itirazlar } = depoOku();
-    const adaylar = tumAdaylar();
-    const sirali = sirala(adaylar, VERI.ilan);
+    const EN_AZ_BASVURU = 30; // Bundan az başvurulu ilanda adillik ölçülmez (B8)
+
+    // Bütün ölçümler seçili ilan içindir. İlanlar birleştirilmez: küçük ilanda herkes ilk 50'ye girdiği için oran yapay olarak iyileşir.
+    const ilan = ilanSecici(document.getElementById("ilan"));
+    const adaylar = ilanAdaylari(ilan.id);
+    const buIlanda = (kayit) => adaylar.some((a) => a.id === kayit.adayId);
+    const kararlar = depoOku().kararlar.filter(buIlanda);
+    const itirazlar = depoOku().itirazlar.filter(buIlanda);
+    const sirali = sirala(adaylar, ilan);
     const ilkListe = new Set(sirali.slice(0, ILK_LISTE).map((s) => s.aday.id));
 
     // Denetim tablosu yalnızca hazır sentetik adaylar için var; E2'den gelen yeni başvurular "Beyan yok".
@@ -89,7 +104,7 @@
     const oran2 = (x) => x.toFixed(2).replace(".", ",");
 
     // --- Üst kartlar -------------------------------------------------------
-    const eksikli = adaylar.filter((a) => skorHesapla(a, VERI.ilan).belirsiz).length;
+    const eksikli = adaylar.filter((a) => skorHesapla(a, ilan).belirsiz).length;
     const gecersiz = kararlar.filter((k) => k.gecersizKildi).length;
 
     const kartlar = [
@@ -168,6 +183,12 @@
     const cinsiyet = adillikYaz("adillik-cinsiyet", "cinsiyet", "Cinsiyet");
     const yas = adillikYaz("adillik-yas", "yasGrubu", "Yaş grubu");
 
+    if (adaylar.length < EN_AZ_BASVURU) {
+      document.getElementById("adillik-olcum").innerHTML = '<div id="adillik-uyari" hidden></div>';
+      document.getElementById("adillik-yok").textContent = `${adaylar.length} başvuru var. Ölçüm için en az ${EN_AZ_BASVURU} gerekir (Bölüm 8).`;
+      document.getElementById("adillik-yok").hidden = false;
+    }
+
     // Eşik aşıldıysa ne olacağını ve kimin yapacağını yazar.
     const uyarilar = [];
     const sonuclar = [];
@@ -212,7 +233,7 @@
     const cinsiyetler = ["K", "E"];
     const eksikOranlari = cinsiyetler.map((c) => {
       const grup = adaylar.filter((a) => denetim(a.id).cinsiyet === c);
-      return grup.length ? grup.filter((a) => skorHesapla(a, VERI.ilan).belirsiz).length / grup.length : 0;
+      return grup.length ? grup.filter((a) => skorHesapla(a, ilan).belirsiz).length / grup.length : 0;
     });
     const eksikFarki = Math.max(...eksikOranlari) - Math.min(...eksikOranlari);
 
@@ -305,6 +326,11 @@
           ? "Eşik aşıldı: ayrıştırma hattı ve ilan havuzu incelenir, etkilenen adaylar belirsizlik etiketiyle işaretlenir. <span class='rol-not'>R: Veri Gözetmeni ve Veri Platformu Mühendisliği</span>"
           : "Eşik aşılmadı; haftalık izlemeye devam edilir."
       }`;
+
+    if (ilan.id !== "ILN-01") {
+      document.getElementById("kayma-olcum").remove();
+      document.getElementById("kayma-yok").hidden = false;
+    }
 
     // --- Kararlar ve itirazlar --------------------------------------------
     const listele = (kayitlar, yaz, bos) =>

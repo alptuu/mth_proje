@@ -9,7 +9,10 @@
 <body data-ekran="E3">
   <main>
     <h1>Başvuru sıralaması</h1>
-    <p class="alt">İlan: Veri Analisti. Adaylar takma adla gösterilir.</p>
+    <p class="alt">Adaylar takma adla gösterilir.</p>
+
+    <label for="ilan">İlan</label>
+    <select id="ilan" style="margin-bottom:18px"></select>
 
     <div id="ilan-uyari"></div>
 
@@ -29,7 +32,8 @@
         <tbody id="ilk"></tbody>
       </table></div>
     </section>
-    <section class="kart">
+    <p class="kart" id="bekleyen-yok" hidden>Bu ilanda 50'den az başvuru var. Hiçbir aday bekletilmiyor.</p>
+    <section class="kart" id="bekleyenler">
       <h2>Henüz incelenmedi</h2>
       <p>Bu adaylar elenmedi. Sıralamada ilk 50'nin dışında kaldılar ve incelenmeyi bekliyorlar.</p>
       <div class="tablo-kap"><table>
@@ -44,6 +48,8 @@
   <script src="ortak/depo.js"></script>
   <script src="ortak/kabuk.js"></script>
   <script>
+    const ilan = ilanSecici(document.getElementById("ilan"));
+
     // Özgeçmişin kaç gün önce güncellendiği
     function yasGun(aday) {
       return Math.floor((Date.now() - new Date(aday.guncelleme)) / 86400000);
@@ -56,13 +62,13 @@
       { ara: "dinamik", neden: "çoğu zaman “genç” yerine kullanılır" },
       { ara: "askerliğini", neden: "dolaylı olarak cinsiyete göre ayrım yapar" },
     ];
-    const ilanMetni = VERI.ilan.hamMetin.toLocaleLowerCase("tr-TR");
+    const ilanMetni = ilan.hamMetin.toLocaleLowerCase("tr-TR");
     const bulunan = RISKLI_IFADELER.filter((r) => ilanMetni.includes(r.ara));
     if (bulunan.length) {
       document.getElementById("ilan-uyari").innerHTML = `<div class="uyari-kutu">
         <strong>İlan metnini gözden geçir.</strong> Ayrımcı olabilecek ifadeler var:
         <ul>${bulunan.map((r) => `<li>“${kacir(r.ara)}”: ${kacir(r.neden)}</li>`).join("")}</ul>
-        İlan metnin: <em>“${kacir(VERI.ilan.hamMetin)}”</em><br>
+        İlan metnin: <em>“${kacir(ilan.hamMetin)}”</em><br>
         Bu ifadeler skora girmez, ama bazı adayları başvurudan caydırabilir. Yerine işin gerektirdiği beceriyi yaz.
       </div>`;
     }
@@ -82,12 +88,15 @@
       </tr>`;
     }
 
-    const sirali = sirala(tumAdaylar(), VERI.ilan);
+    const sirali = sirala(ilanAdaylari(ilan.id), ilan);
     document.getElementById("tazelik-esik").textContent = VERI.esikler.tazelikGun;
     document.getElementById("ozet").textContent =
       `${sirali.length} başvurunun ${sirali.filter((s) => s.sonuc.belirsiz).length} tanesinde bilgi eksik, ${sirali.filter((s) => eskiMi(s.aday)).length} tanesinde bilgi eski.`;
     const bos = '<tr><td colspan="7">Bu listede aday yok.</td></tr>';
     document.getElementById("ilk").innerHTML = sirali.slice(0, ILK_LISTE).map(satir).join("") || bos;
+    const bekleyenVar = sirali.length > ILK_LISTE;
+    document.getElementById("bekleyenler").hidden = !bekleyenVar;
+    document.getElementById("bekleyen-yok").hidden = bekleyenVar;
     document.getElementById("kalan").innerHTML = sirali.slice(ILK_LISTE).map(satir).join("") || bos;
   </script>
 </body>

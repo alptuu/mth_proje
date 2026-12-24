@@ -1,5 +1,6 @@
 // Ekranlar arası kayıt. Sunucu yok; her şey bu tarayıcının localStorage alanında durur.
-const ANAHTAR = "iskoprusu-v1";
+// v2: eski demo başvuruları A-061'den başlıyordu ve yeni hazır adaylarla çakışırdı.
+const ANAHTAR = "iskoprusu-v2";
 
 function depoOku() {
   const bos = { basvurular: [], kararlar: [], itirazlar: [] };
@@ -27,6 +28,18 @@ function tumAdaylar() {
 
 function adayBul(id) {
   return tumAdaylar().find((a) => a.id === id);
+}
+
+function ilanBul(id) {
+  return VERI.ilanlar.find((i) => i.id === id);
+}
+
+function adayinIlani(aday) {
+  return ilanBul(aday.ilanId || "ILN-01");
+}
+
+function ilanAdaylari(ilanId) {
+  return tumAdaylar().filter((a) => adayinIlani(a).id === ilanId);
 }
 
 function yeniAdayNo() {

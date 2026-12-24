@@ -32,11 +32,31 @@ function tarihYaz(iso) {
 // Aday seçme kutusunu doldurur; seçim değişince sayfayı ?aday=... ile yeniden açar.
 function adaySecici(select) {
   const secili = adresten("aday") || tumAdaylar()[0].id;
-  select.innerHTML = tumAdaylar()
-    .map((a) => `<option ${a.id === secili ? "selected" : ""}>${kacir(a.id)}</option>`)
+  select.innerHTML = VERI.ilanlar
+    .map((ilan) => {
+      const secenekler = ilanAdaylari(ilan.id)
+        .map((a) => `<option ${a.id === secili ? "selected" : ""}>${kacir(a.id)}</option>`)
+        .join("");
+      return `<optgroup label="${kacir(ilan.baslik)}">${secenekler}</optgroup>`;
+    })
     .join("");
   select.onchange = () => (location.search = "?aday=" + encodeURIComponent(select.value));
   return adayBul(secili) || tumAdaylar()[0];
+}
+
+// Adresteki ilan (?ilan=ILN-02); yoksa ilk ilan.
+function secilenIlan() {
+  return ilanBul(adresten("ilan")) || VERI.ilanlar[0];
+}
+
+// İlan seçme kutusunu doldurur; seçim değişince sayfayı ?ilan=... ile yeniden açar.
+function ilanSecici(select) {
+  const secili = secilenIlan();
+  select.innerHTML = VERI.ilanlar
+    .map((i) => `<option value="${i.id}" ${i === secili ? "selected" : ""}>${kacir(i.baslik)}</option>`)
+    .join("");
+  select.onchange = () => (location.search = "?ilan=" + select.value);
+  return secili;
 }
 
 (function kabukKur() {

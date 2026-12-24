@@ -43,7 +43,7 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const aday = adaySecici(document.getElementById("secici"));
-    const ilan = VERI.ilan;
+    const ilan = adayinIlani(aday);
     const sonuc = skorHesapla(aday, ilan);
 
     const eslesenBeceriler = ilan.beceriler.filter((b) => aday.beceriler.includes(b));
@@ -234,7 +234,7 @@
 
       <div class="aksiyonlar">
         <a class="dugme" href="karar.html?aday=${encodeURIComponent(aday.id)}">İnsan kararı ver →</a>
-        <a class="dugme ikincil" href="siralama.html">← Sıralamaya dön</a>
+        <a class="dugme ikincil" href="siralama.html?ilan=${ilan.id}">← Sıralamaya dön</a>
       </div>`;
   </script>
 </body>

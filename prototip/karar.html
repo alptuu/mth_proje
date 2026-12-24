@@ -38,9 +38,10 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const aday = adaySecici(document.getElementById("secici"));
-    const sonuc = skorHesapla(aday, VERI.ilan);
+    const ilan = adayinIlani(aday);
+    const sonuc = skorHesapla(aday, ilan);
     document.getElementById("skor").innerHTML =
-      `Skor: <strong>${skorMetni(sonuc)}</strong>${sonuc.belirsiz ? " (bilinmiyor: " + kacir(sonuc.eksikler.join(", ")) + ")" : ""}. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Neden bu skor?</a>`;
+      `İlan: ${kacir(ilan.baslik)}. Skor: <strong>${skorMetni(sonuc)}</strong>${sonuc.belirsiz ? " (bilinmiyor: " + kacir(sonuc.eksikler.join(", ")) + ")" : ""}. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Neden bu skor?</a>`;
 
     const EN_AZ_GEREKCE = 20;
 
