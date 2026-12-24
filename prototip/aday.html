@@ -45,6 +45,7 @@
     const aday = adaySecici(document.getElementById("secici"));
     const ilan = adayinIlani(aday);
     const sonuc = skorHesapla(aday, ilan);
+    const gizli = skorGizliMi(aday); // ikinci bakış: skor ilk karardan sonra görünür
 
     const eslesenBeceriler = ilan.beceriler.filter((b) => aday.beceriler.includes(b));
     const eksikBeceriler = ilan.beceriler.filter((b) => !aday.beceriler.includes(b));
@@ -159,12 +160,21 @@
 
     document.getElementById("icerik").innerHTML = `
       ${
-        sonuc.belirsiz
+        sonuc.belirsiz && !gizli
           ? `<p class="uyari-kutu"><strong>Sistem bu skordan emin değil.</strong> Bilinmeyen alan: <strong>${kacir(sonuc.eksikler.join(", "))}</strong>. Skor bu yüzden aralık olarak gösteriliyor: eksik bilgi hiç puan getirmezse ${sonuc.enDusuk}, tam puan getirirse ${sonuc.enYuksek}. Sıralamada, yalnızca bilinen alanlardan hesaplanan ${sonuc.skor} puan kullanılıyor. Karar vermeden önce eksik bilgiyi adaydan teyit edin.</p>`
           : ""
       }
 
-      <section class="kart">
+      ${gizli ? `<section class="kart">
+        <h2>İkinci bakış · ${kacir(aday.id)}</h2>
+        <p>Bu aday, ilk 50'nin dışından kurayla seçildi. Skoru ve faktör puanları, kararın kaydedilene kadar gizli.</p>
+        <ul>
+          <li><strong>Deneyim:</strong> ${aday.deneyimYil === null ? "Bilinmiyor, adaydan teyit et" : `${aday.deneyimYil} yıl`} (ilan en az ${ilan.enAzDeneyim} yıl istiyor)</li>
+          <li><strong>Dil:</strong> ${aday.diller === null ? "Bilinmiyor, adaydan teyit et" : kacir(aday.diller.join(", ")) || "Belirtilmemiş"} (ilan ${kacir(ilan.dil)} istiyor)</li>
+        </ul>
+        <strong style="font-size:.9rem">İlan becerileri (${kacir(ilan.baslik)}):</strong>
+        <div class="beceri-listesi">${beceriRozetleri}</div>
+      </section>` : `<section class="kart">
         <div class="skor-ust">
           <div>
             <h2>Uygunluk skoru · ${kacir(aday.id)}</h2>
@@ -186,7 +196,7 @@
           <strong style="font-size:.9rem">İlan becerileri (${kacir(ilan.baslik)}):</strong>
           <div class="beceri-listesi">${beceriRozetleri}</div>
         </div>
-      </section>
+      </section>`}
 
       <section class="kart">
         <h2>Skora GİRMEYEN bilgiler ve nedenleri</h2>

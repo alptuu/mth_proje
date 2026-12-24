@@ -61,6 +61,8 @@
 
     <section class="kart bedel" id="bedel" hidden></section>
 
+    <section class="kart"><h2>İkinci bakış</h2><div id="ikinci-bakis"></div></section>
+
     <details class="kart" id="b-adillik">
       <summary><h2>Adillik</h2></summary>
       <p class="aciklama">
@@ -318,6 +320,16 @@
         yaz(false);
       }
     }
+
+    // --- İkinci bakış ------------------------------------------------------
+    const kura = ikinciBakisAdaylari(adaylar, ilan);
+    const incelenen = kura.filter((a) => sonKarar(a.id)).length;
+    const cagrilan = kura.filter((a) => sonKarar(a.id)?.karar === "gorusme").length;
+    document.getElementById("ikinci-bakis").innerHTML = kura.length
+      ? `<p>İlk 50'nin dışından kurayla seçilen <strong>${kura.length}</strong> adaydan <strong>${incelenen}</strong> tanesi incelendi, <strong>${cagrilan}</strong> tanesi görüşmeye çağrıldı.</p>
+         ${cagrilan ? '<p class="uyari-kutu">Sıralama, görüşmeye değer bir adayı geride bırakmış. Sıralama kuralı gözden geçirilmeli.</p>' : ""}
+         <p class="kaynak">İK bu adayları skorlarını görmeden değerlendirir. Kura her uygun adayı yakalamaz; amaç garanti değil, düzenli kontroldür (B7, geri besleme döngüsü).</p>`
+      : "<p>Bu ilanda ilk 50'nin dışında aday yok, bu yüzden kura çekilmez.</p>";
 
     // --- Veri kalitesi -----------------------------------------------------
     const eskiOzgecmis = adaylar.filter(eskiMi).length;

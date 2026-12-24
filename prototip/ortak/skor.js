@@ -57,6 +57,24 @@ function skorHesapla(aday, ilan) {
   };
 }
 
+const IKINCI_BAKIS = 3; // İlk 50 dışından kurayla incelenen aday sayısı
+
+// İkinci bakış kurası: sıra, aday numarasının sabit karışımından gelir. Rastgele görünür ama sayfa yenilenince değişmez.
+function kuraNo(id) {
+  let x = 2166136261;
+  for (const harf of id) x = Math.imul(x ^ harf.charCodeAt(0), 16777619);
+  x = Math.imul(x ^ (x >>> 15), 2246822507);
+  return (x ^ (x >>> 13)) >>> 0;
+}
+
+function ikinciBakisAdaylari(adaylar, ilan) {
+  return sirala(adaylar, ilan)
+    .slice(ILK_LISTE)
+    .map((s) => s.aday)
+    .sort((a, b) => kuraNo(a.id) - kuraNo(b.id))
+    .slice(0, IKINCI_BAKIS);
+}
+
 // Ekranda gösterilecek skor: bilgi eksikse aralık ("75–100"), değilse tek puan.
 function skorMetni(sonuc) {
   return sonuc.belirsiz ? `${sonuc.enDusuk}–${sonuc.enYuksek}` : String(sonuc.skor);

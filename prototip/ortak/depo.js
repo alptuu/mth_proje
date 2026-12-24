@@ -54,6 +54,13 @@ function ilanAdaylari(ilanId) {
   return tumAdaylar().filter((a) => adayinIlani(a).id === ilanId);
 }
 
+// Kurayla seçilen adayın skoru, ilk karar kaydedilene kadar İK ekranlarında gösterilmez.
+// Adres yerine kuraya bakılır; böylece aday başka bir yoldan açılsa da skor görünmez.
+function skorGizliMi(aday) {
+  const ilan = adayinIlani(aday);
+  return !sonKarar(aday.id) && ikinciBakisAdaylari(ilanAdaylari(ilan.id), ilan).some((a) => a.id === aday.id);
+}
+
 function yeniAdayNo() {
   const enBuyuk = Math.max(...tumAdaylar().map((a) => Number(a.id.slice(2))));
   return "A-" + String(enBuyuk + 1).padStart(3, "0");

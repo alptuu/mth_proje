@@ -84,6 +84,14 @@
         <tbody id="ilk"></tbody>
       </table></div>
     </section>
+    <section class="kart" id="ikinci-bakis" style="border:2px solid var(--ana)" hidden>
+      <h2>İkinci bakış</h2>
+      <p><strong>Sistemin görmediği yere de bakıyoruz.</strong> İlk 50'nin dışından <span id="bakis-sayi"></span> aday kurayla seçildi. Skorları, sen karar verene kadar gizli; belki sıralama bir şey kaçırdı. Adaylar değiştirilemez ve filtreden etkilenmez.</p>
+      <div class="tablo-kap"><table>
+        <thead><tr><th>Aday</th><th>Skor</th><th>Deneyim</th><th>Belirsizlik</th><th>Veri kaynağı</th><th>Güncelleme</th><th>Karar</th><th></th></tr></thead>
+        <tbody id="bakis"></tbody>
+      </table></div>
+    </section>
     <p class="kart" id="bekleyen-yok" hidden>Bu ilanda 50'den az başvuru var. Hiçbir aday bekletilmiyor.</p>
     <section class="kart" id="bekleyenler">
       <h2>Henüz incelenmedi</h2>
@@ -129,14 +137,14 @@
       .map((r) => `<tr><td>${kacir(r.ara)}</td><td>${kacir(r.neden)}</td><td>${r.oneri ? "“" + kacir(r.oneri) + "”" : "İfadeyi sil"}</td></tr>`)
       .join("");
 
-    function satir({ aday, sonuc, sira }) {
+    function satir({ aday, sonuc, sira, bakis }) {
       const karar = sonKarar(aday.id);
       const bekleyen = bekleyenItirazlar(aday.id);
       const talep = bekleyen.some((i) => i.tur !== "duzeltme") ? "İtiraz var" : bekleyen.length ? "Düzeltme talebi var" : "";
       return `<tr>
-        <td>${sira}</td>
+        ${bakis ? "" : `<td>${sira}</td>`}
         <td style="white-space:nowrap">${kacir(aday.id)}</td>
-        <td><strong style="white-space:nowrap">${skorMetni(sonuc)}</strong></td>
+        <td>${skorGizliMi(aday) ? '<span class="etiket">İkinci bakış</span>' : `<strong style="white-space:nowrap">${skorMetni(sonuc)}</strong>`}</td>
         <td>${aday.deneyimYil === null ? "Bilinmiyor" : aday.deneyimYil + " yıl"}</td>
         <td>${sonuc.belirsiz ? '<span class="etiket uyari">Bilgi eksik</span>' : "Yok"}</td>
         <td>${kacir(aday.kaynak)}</td>
@@ -175,14 +183,22 @@
         beceriler.every((b) => aday.beceriler.includes(b));
     }
     const bekleyenVar = sirali.length > ILK_LISTE;
+    const kura = ikinciBakisAdaylari(ilanAdaylari(ilan.id), ilan).map((a) => a.id);
+    const kuradaMi = (s) => kura.includes(s.aday.id);
+    document.getElementById("ikinci-bakis").hidden = !kura.length;
+    document.getElementById("bakis-sayi").textContent = kura.length;
+    // Kura sırasıyla yazılır; skor sırası skoru ele verirdi.
+    document.getElementById("bakis").innerHTML = kura
+      .map((id) => satir({ ...sirali.find((s) => s.aday.id === id), bakis: true }))
+      .join("");
     document.getElementById("bekleyenler").hidden = !bekleyenVar;
     document.getElementById("bekleyen-yok").hidden = bekleyenVar;
 
     function listeleriYaz() {
       const uygunMu = filtreOku();
       const ilk = sirali.slice(0, ILK_LISTE).filter(uygunMu);
-      const kalan = sirali.slice(ILK_LISTE).filter(uygunMu);
-      const gizli = sirali.length - ilk.length - kalan.length;
+      const kalan = sirali.slice(ILK_LISTE).filter((s) => !kuradaMi(s) && uygunMu(s));
+      const gizli = sirali.length - ilk.length - kalan.length - kura.length;
       document.getElementById("ilk").innerHTML = ilk.map(satir).join("") || bos;
       document.getElementById("kalan").innerHTML = kalan.map(satir).join("") || bos;
       document.getElementById("gizlenen").innerHTML = gizli
