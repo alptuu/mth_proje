@@ -5,25 +5,130 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Başvuru · İşKöprüsü</title>
   <link rel="stylesheet" href="ortak/stil.css">
+  <style>
+    .ozet-izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0 16px; }
+    .ozet-kutu { background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 8px; padding: 11px 13px; font-size: .92rem; }
+    .ozet-kutu strong { display: block; color: var(--ana); margin-bottom: 3px; font-size: .86rem; }
+    .iki-sutun { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .veri-liste { margin: 8px 0 0; padding-left: 18px; }
+    .veri-liste li { margin-bottom: 6px; }
+    .veri-liste .neden { display: block; color: var(--soluk); font-size: .88rem; }
+    .kullanilmaz h3 { color: var(--uyari); }
+    .ayrinti { border: 1px solid var(--cizgi); border-radius: 8px; padding: 12px 14px; background: var(--zemin); }
+    .ayrinti summary { font-weight: 600; cursor: pointer; color: var(--ana); }
+    .ayrinti h3 { font-size: .98rem; margin: 16px 0 4px; }
+    .ayrinti h3:first-of-type { margin-top: 12px; }
+    .ayrinti p, .ayrinti ul { font-size: .94rem; margin: 0 0 8px; }
+    .riza-not { font-size: .88rem; color: var(--soluk); margin: 4px 0 14px; padding-left: 26px; }
+  </style>
 </head>
 <body data-ekran="E2">
   <main>
     <h1>Başvuru</h1>
     <p class="alt">Veri Analisti ilanına başvuruyorsun.</p>
 
-    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
-    <details class="gorev" open>
-      <summary>E2 · Sahibi: Berya · Yönetişim öğesi: 5 (aydınlatma ve amaç bilgisi)</summary>
-      <ul>
-        <li>Aydınlatma metnini yaz: hangi veri, hangi amaçla, ne kadar süre, kime aktarılıyor, haklar neler (B6 ile aynı olmalı).</li>
-        <li>Kullanılan ve kullanılmayan verileri iki ayrı liste hâlinde göster.</li>
-        <li>“Okudum” kutusu açık rıza değildir; ikisini karıştırma.</li>
-      </ul>
-    </details>
+    <section class="kart" aria-labelledby="aydinlatma-baslik">
+      <h2 id="aydinlatma-baslik">Verilerin nasıl kullanılacak?</h2>
+      <p>
+        Başvurunu yapay zeka destekli bir ön eleme sistemi sıralar: ilanın aradığı beceri, deneyim ve dil bilgileriyle
+        başvurunu karşılaştırır ve işverene beş cümlelik bir özet gösterir. <strong>Bu sistem seni elemez.</strong>
+        İlk listeye girmeyen başvurular reddedilmez, “henüz incelenmedi” listesinde bekler ve son kararı her zaman bir insan verir.
+      </p>
 
-    <section class="kart">
-      <h2>Verilerin nasıl kullanılacak?</h2>
-      <p>TODO(Berya): aydınlatma metni buraya gelecek.</p>
+      <div class="ozet-izgara">
+        <div class="ozet-kutu">
+          <strong>Hangi veriler?</strong>
+          Becerilerin, deneyim sürene, bildiğin diller ve özgeçmişinin işle ilgili metni.
+        </div>
+        <div class="ozet-kutu">
+          <strong>Hangi amaçla?</strong>
+          İşverenin başvuruları inceleme sırasını düzenlemek ve kısa bir özet üretmek. İşe alma kararı için değil.
+        </div>
+        <div class="ozet-kutu">
+          <strong>Ne kadar süre?</strong>
+          Karar ve itiraz kayıtları 24 ay. Özgeçmişin, profilini silene kadar.
+        </div>
+        <div class="ozet-kutu">
+          <strong>Kime aktarılıyor?</strong>
+          Başvurduğun ilanın işverenine. Özeti üreten bulut hizmetine yalnızca adın, telefonun ve adresin gizlenmiş metin gider.
+        </div>
+        <div class="ozet-kutu">
+          <strong>Haklarını nasıl kullanırsın?</strong>
+          “Başvurum ve itiraz” ekranından bilgini düzeltebilir, yeniden insan incelemesi isteyebilirsin.
+        </div>
+      </div>
+
+      <details class="ayrinti">
+        <summary>Ayrıntılı aydınlatma metnini oku</summary>
+
+        <h3>Veri sorumlusu</h3>
+        <p>İşKöprüsü platformu, 6698 sayılı Kişisel Verilerin Korunması Kanunu anlamında veri sorumlusudur. Özgeçmiş metnini özetleyen bulut hizmeti sağlayıcısı ise veri işleyendir; giden metni kendi yapay zeka modellerini eğitmek için kullanamaz ve saklayamaz.</p>
+
+        <h3>İşlemenin hukuki dayanağı</h3>
+        <p>Başvurunun işverene iletilmesi, platforma üye olurken kurduğun sözleşmenin yerine getirilmesi için gereklidir (md. 5/2-c). Sıralama ve özet üretme işlemleri ise meşru menfaat dayanağına (md. 5/2-f) ve yazılı bir denge testine bağlıdır: işveren binlerce başvuruyu okuyamaz, ama bu senin görünürlüğünü kaybetmene yol açmamalıdır. Bu yüzden otomatik eleme yoktur, karar insandadır ve itiraz yolu açıktır.</p>
+
+        <h3>Özel nitelikli kişisel veriler</h3>
+        <p>Sağlık durumu, engellilik, sendika ya da dernek üyeliği, din ve inanç, siyasi düşünce gibi özel nitelikli bilgileri senden istemiyoruz. Özgeçmişinin serbest metninde böyle bir ifade geçerse değerlendirmeye alınmadan ayıklanır; saklamıyoruz, çünkü bunları işlemek için hukuki dayanağımız yok.</p>
+
+        <h3>Yurt dışına aktarım</h3>
+        <p>Özeti üreten dil modeli yurt dışında barındırılıyorsa aktarım, KVKK md. 9'daki yollardan birine (yeterlilik kararı, standart sözleşme ya da taahhütname) dayanır. Bu şartlar sağlanamazsa özet özelliği kapatılır; başvurun yine değerlendirilir.</p>
+
+        <h3>Saklama süreleri</h3>
+        <ul>
+          <li>Başvuru ve özgeçmiş bilgilerin: profilini silene kadar.</li>
+          <li>Karar, gerekçe ve itiraz kayıtları: 24 ay. Bu süre, itiraz hakkını kullanabilmen ve kararın sonradan denetlenebilmesi içindir.</li>
+          <li>Silme talebinde bulunursan kaydın yalnızca güncel tablodan değil, eski sürümlerden ve ölçüm tablolarından da silinir.</li>
+        </ul>
+
+        <h3>Ayrımcılık ölçümü için tutulan bilgiler</h3>
+        <p>İstersen cinsiyet ve yaş grubu beyan edebilirsin. Bu bilgiler sıralamana <strong>hiçbir şekilde</strong> girmez; ayrı ve erişimi kısıtlı bir tabloda durur. Tek amaçları, sistemin belirli grupları sistematik olarak geri plana atıp atmadığını ölçebilmemizdir. Beyan etmemek başvurunu etkilemez.</p>
+
+        <h3>KVKK md. 11 kapsamındaki hakların</h3>
+        <ul>
+          <li>Kişisel verinin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme.</li>
+          <li>Eksik ya da yanlış işlenmişse düzeltilmesini isteme.</li>
+          <li>Silinmesini veya yok edilmesini isteme.</li>
+          <li>Münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuç çıkmasına itiraz etme.</li>
+          <li>Hukuka aykırı işleme nedeniyle zarara uğraman hâlinde zararın giderilmesini talep etme.</li>
+        </ul>
+        <p>Bu hakları <a href="itiraz.html">Başvurum ve itiraz</a> ekranından kullanabilirsin. Talebine en geç 5 iş günü içinde bir insan yanıt verir.</p>
+      </details>
+    </section>
+
+    <section class="kart" aria-labelledby="veri-baslik">
+      <h2 id="veri-baslik">Hangi bilgilerin sıralamaya giriyor, hangileri girmiyor?</h2>
+      <div class="iki-sutun">
+        <div>
+          <h3>Sıralamaya giren bilgiler</h3>
+          <ul class="veri-liste">
+            <li>İlandaki becerilerle eşleşen becerilerin
+              <span class="neden">Skorun %60'ı</span></li>
+            <li>Deneyim sürene
+              <span class="neden">Skorun %25'i. Boş bırakırsan sıfır sayılmaz, “bilinmiyor” olarak işaretlenir.</span></li>
+            <li>İlanın istediği dil bilgisi
+              <span class="neden">Skorun %15'i</span></li>
+            <li>Özgeçmişinin işle ilgili metni
+              <span class="neden">Yalnızca özet üretmek için; skora etki etmez.</span></li>
+          </ul>
+        </div>
+        <div class="kullanilmaz">
+          <h3>Sıralamaya girmeyen bilgiler</h3>
+          <ul class="veri-liste">
+            <li>Fotoğraf
+              <span class="neden">Hiç işlenmez, okunmadan atılır.</span></li>
+            <li>Doğum tarihi, medeni durum, askerlik durumu
+              <span class="neden">İşe uygunluğu göstermez; yaş ve cinsiyeti dolaylı olarak ele verir.</span></li>
+            <li>Okul ve şirket adları
+              <span class="neden">Yalnızca kayıtları eşleştirmek için kullanılır; puana dönüşmez.</span></li>
+            <li>Platformu ne sıklıkla kullandığın, ne hızla başvurduğun
+              <span class="neden">Yetkinlikle ilgisi yok; hiç toplanmaz.</span></li>
+            <li>Geçmişte işverenlerin başka adaylara verdiği kararlar
+              <span class="neden">Geçmişin tercihlerini tekrar etmemek için etiket olarak kullanılmıyor.</span></li>
+            <li>Cinsiyet ve yaş grubu beyanın
+              <span class="neden">Yalnızca ayrımcılık ölçümünde; skor motoru bu tabloyu okuyamaz.</span></li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <form class="kart" id="form">
@@ -33,7 +138,10 @@
       <input type="number" id="deneyim" min="0" max="50" aria-describedby="deneyim-not">
       <p class="alt" id="deneyim-not">Boş bırakırsan “bilinmiyor” olarak kaydedilir, sıfır sayılmaz.</p>
       <label class="secim"><input type="checkbox" id="dil"> İngilizce biliyorum</label>
+
       <label class="secim"><input type="checkbox" required> Aydınlatma metnini okudum</label>
+      <p class="riza-not">Bu kutu bir onay değil, metni gördüğünün teyididir. Başvurunun değerlendirilmesi için ayrıca bir izin vermen gerekmez; işleme dayanağımızı yukarıda açıkladık.</p>
+
       <button>Başvur</button>
     </form>
   </main>
