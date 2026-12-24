@@ -50,6 +50,17 @@ const VERI = {
     { ara: "35 yaşını aşmamış", konu: "yaş", yasSiniri: 35, neden: "Yaşa göre ayrım", oneri: "En az 5 yıl deneyimli" },
   ],
 
+  // Karar gerekçesinde aranan ifadeler (E5). İlan listesinden ayrıdır, çünkü gerekçede “evli”, “yaşı” gibi kelimeler de geçebilir.
+  // Kelime aradığı için yanılabilir: masum bir cümleyi işaretleyebilir, dolaylı bir ifadeyi kaçırabilir. Bu yüzden yalnızca uyarır.
+  gerekceIfadeleri: [
+    { konu: "yaş", desen: /(?<!\p{L})(genç\p{L}*|dinamik(?! (tablo|rapor|panel))|emekli\p{L}*|yaş(?!ıyor)([ıl]\p{L}*)?)(?!\p{L})/gu },
+    { konu: "cinsiyet", desen: /(?<!\p{L})(bayan\p{L}*|kadın\p{L}*|erkek\p{L}*|cinsiyet\p{L}*|asker\p{L}*)/gu },
+    { konu: "aile durumu", desen: /(?<!\p{L})(evli(lik\p{L}*)?(?!\p{L})|bek[aâ]r(?!\p{L})|medeni|hamile\p{L}*|gebe\p{L}*|doğum izni\p{L}*|çocuklu|çocuğu)/gu },
+    { konu: "dış görünüş", desen: /(?<!\p{L})(prezentabl|dış görünüş\p{L}*|fotoğraf\p{L}*|kilolu)/gu },
+    { konu: "sağlık", desen: /(?<!\p{L})(engelli(?!\p{L})|hastalığı\p{L}*)/gu },
+    { konu: "köken, inanç ya da üyelik", desen: /(?<!\p{L})(etnik|kökeni|mezhe[pb]\p{L}*|başörtü\p{L}*|türban\p{L}*|sendika\p{L}*)/gu },
+  ],
+
   // Veri kalitesi eşikleri (B3 ile aynı). E3 ve E7 buradan okur; değişirse B3 de güncellenir.
   esikler: {
     tazelikGun: 90, // özgeçmiş bundan eskiyse "eski" sayılır

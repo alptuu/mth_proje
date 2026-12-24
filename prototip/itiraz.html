@@ -225,6 +225,7 @@
             .map((i) => {
               const duzeltmeMi = i.tur === "duzeltme";
               const yanit = itirazYaniti(i);
+              const duzeltme = talebinDuzeltmesi(i);
               const durumMetni = yanit
                 ? `Yanıtlandı · ${tarihYaz(yanit.tarih)} · ${kacir(yanit.rol || "İşveren yetkilisi")}`
                 : "İnsan Denetimi Sorumlusu'na iletildi · Yanıt: en geç 5 iş günü";
@@ -239,6 +240,7 @@
                     <span class="etiket">${durumMetni}</span>
                   </div>
                   <div>${kacir(i.metin)}</div>
+                  ${duzeltme ? `<p class="form-not"><strong>Bilgin düzeltildi:</strong> ${kacir(degerYaz(duzeltme.eski))} → ${kacir(degerYaz(duzeltme.yeni))} (${tarihYaz(duzeltme.tarih)}, ${kacir(duzeltme.rol)})</p>` : ""}
                 </li>`;
             })
             .join("") +

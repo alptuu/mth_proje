@@ -21,6 +21,13 @@ const KARAR_ADLARI = {
   olumsuz: "Olumsuz",
 };
 
+// Aday kaydındaki bir değeri okunur yazar: null “bilinmiyor”, sayı “5 yıl”, liste “SQL, Excel”
+function degerYaz(deger) {
+  if (deger === null) return "bilinmiyor";
+  if (Array.isArray(deger)) return deger.join(", ") || "yok";
+  return `${deger} yıl`;
+}
+
 // Kullanıcının yazdığı metni HTML'e koymadan önce bundan geçir.
 function kacir(metin) {
   const kutu = document.createElement("div");
