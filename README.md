@@ -78,7 +78,7 @@ Sonuçları görüp veriyi değiştirmedik. Eksik alanların kadınlarda daha ç
 ## GitHub Pages ile yayın
 
 1. Repo ayarlarında *Settings → Pages* sayfasını açın.
-2. *Deploy from a branch* → `main` → `/ (root)` seçin.
+2. *Deploy from a branch* → `master` → `/ (root)` seçin.
 3. Adres: `https://KULLANICI.github.io/REPO/prototip/`
 
 ## Yapay zeka kullanımı
