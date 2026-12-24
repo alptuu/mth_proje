@@ -44,6 +44,12 @@ function ilanIfadeleri(ilan) {
   return VERI.riskliIfadeler.filter((r) => metin.includes(r.ara));
 }
 
+// Özgeçmişin kaç gün önce güncellendiği (ölçüm gününe göre)
+function yasGun(aday) {
+  return Math.floor((new Date(VERI.olcumTarihi) - new Date(aday.guncelleme)) / 86400000);
+}
+const eskiMi = (aday) => yasGun(aday) > VERI.esikler.tazelikGun;
+
 function ilanAdaylari(ilanId) {
   return tumAdaylar().filter((a) => adayinIlani(a).id === ilanId);
 }

@@ -4,6 +4,9 @@
 // A-001 ile A-008 elle yazıldı; A-009 ile A-080 araclar/sentetik-veri.js ile üretildi (bkz. README, "Sentetik veri").
 
 const VERI = {
+  // Sentetik tarihlerin ölçüm günü. Sabit olmasaydı “eski bilgi” sayıları her gün değişir, belgelerle uyuşmazdı.
+  olcumTarihi: "2026-12-24",
+
   // Skor kuralı üç ilanda da aynıdır; değişen yalnızca neyin arandığıdır.
   ilanlar: [
     {

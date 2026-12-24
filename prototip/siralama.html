@@ -111,12 +111,6 @@
       })
       .join("");
 
-    // Özgeçmişin kaç gün önce güncellendiği
-    function yasGun(aday) {
-      return Math.floor((Date.now() - new Date(aday.guncelleme)) / 86400000);
-    }
-    const eskiMi = (aday) => yasGun(aday) > VERI.esikler.tazelikGun;
-
     // İlanın ilk metninde riskli ifadeleri işaretler
     const ifadeler = ilanIfadeleri(ilan);
     const kucukMetin = ilan.hamMetin.toLocaleLowerCase("tr-TR");
