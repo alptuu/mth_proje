@@ -5,24 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Neden bu skor? · İşKöprüsü</title>
   <link rel="stylesheet" href="ortak/stil.css">
+  <style>
+    .skor-ust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+    .faktor-satir { margin-bottom: 14px; }
+    .faktor-baslik { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .95rem; margin-bottom: 4px; }
+    .cubuk-zemin { height: 12px; background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 999px; overflow: hidden; }
+    .cubuk-dolgu { height: 100%; background: var(--ana); border-radius: 999px; transition: width .25s ease; }
+    .cubuk-dolgu.dusuk { background: var(--uyari); }
+    .one-cikan { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0 18px; }
+    .one-cikan-kart { background: var(--ana-acik); border: 1px solid var(--cizgi); border-radius: 8px; padding: 12px 14px; }
+    .one-cikan-kart strong { display: block; color: var(--ana); font-size: .95rem; }
+    .beceri-listesi { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ozet-listesi { list-style: none; padding: 0; margin: 0; }
+    .ozet-listesi li { border: 1px solid var(--cizgi); border-radius: 8px; padding: 11px 14px; margin-bottom: 10px; background: var(--zemin); }
+    .ozet-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; font-size: .84rem; color: var(--soluk); }
+    .bilgi-notu { background: var(--ana-acik); border-left: 4px solid var(--ana); padding: 10px 14px; border-radius: 6px; font-size: .92rem; margin: 0 0 16px; }
+    .aksiyonlar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  </style>
 </head>
 <body data-ekran="E4">
   <main>
     <h1>Neden bu skor?</h1>
-    <p class="alt">Skoru oluşturan faktörler ve yapay zeka özeti.</p>
+    <p class="alt">Sabit kurallı uygunluk skorunun faktör kırılımı, skora girmeyen veriler ve kaynak bağlantılı yapay zeka özeti.</p>
 
-    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
-    <details class="gorev" open>
-      <summary>E4 · Sahibi: Eren · Yönetişim öğesi: 2 (“Neden bu sonuç?” paneli)</summary>
-      <ul>
-        <li>Faktörleri çubuklarla göster; en etkili üçünü öne çıkar.</li>
-        <li>Skora <strong>girmeyen</strong> bilgileri de yaz (okul adı, yaş, askerlik, tıklama geçmişi) ve nedenini söyle.</li>
-        <li>Her özet cümlesinin özgeçmişteki kaynağını göster; model uydurursa işveren bunu fark edebilmeli.</li>
-        <li>Açıklama düzeyi B8'deki “kime, ne kadar açıklama” kararıyla aynı olmalı.</li>
-      </ul>
-    </details>
+    <p class="bilgi-notu">
+      <strong>Açıklama düzeyi · İşveren (Kullanıcı):</strong> Bu ekranda skoru oluşturan faktörler, ağırlıklar, eşleşen/eksik beceriler, belirsizlik uyarısı ve kaynaklı özet gösterilir. Adayın demografik/kişisel bilgileri ve diğer adayların verileri bu düzeyde paylaşılmaz (Bölüm 8).
+    </p>
 
-    <label for="secici">Aday</label>
+    <label for="secici">İncelenen aday</label>
     <select id="secici"></select>
     <div id="icerik" style="margin-top:18px"></div>
   </main>
@@ -33,28 +43,199 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const aday = adaySecici(document.getElementById("secici"));
-    const sonuc = skorHesapla(aday, VERI.ilan);
+    const ilan = VERI.ilan;
+    const sonuc = skorHesapla(aday, ilan);
 
-    const faktorler = sonuc.faktorler
-      .map((f) => `<tr><td>${f.ad}</td><td>${Math.round(f.puan)} / ${f.enFazla}</td><td>${kacir(f.aciklama)}</td></tr>`)
+    const eslesenBeceriler = ilan.beceriler.filter((b) => aday.beceriler.includes(b));
+    const eksikBeceriler = ilan.beceriler.filter((b) => !aday.beceriler.includes(b));
+
+    // En etkili 3 faktörü puana göre sıralayıp öne çıkar
+    const siraliFaktorler = [...sonuc.faktorler].sort((a, b) => b.puan - a.puan);
+    const ilkUcHtml = siraliFaktorler
+      .slice(0, 3)
+      .map((f, i) => {
+        const yuzde = Math.round((f.puan / f.enFazla) * 100);
+        return `
+          <div class="one-cikan-kart">
+            <span class="etiket">#${i + 1} En etkili faktör</span>
+            <strong style="margin-top:6px">${kacir(f.ad)}: ${Math.round(f.puan)} / ${f.enFazla}</strong>
+            <div style="font-size:.86rem;color:var(--soluk);margin-top:2px">${kacir(f.aciklama)} (%${yuzde})</div>
+          </div>`;
+      })
       .join("");
-    const ozet = aday.ozet
-      ? "<ol>" + aday.ozet.map((c) => `<li>${kacir(c)}</li>`).join("") + "</ol>"
-      : "<p>Bu aday için özet henüz üretilmedi.</p>";
+
+    // Tüm faktörler için görsel çubuklar
+    const faktorCubuklari = sonuc.faktorler
+      .map((f) => {
+        const oran = Math.round((f.puan / f.enFazla) * 100);
+        return `
+          <div class="faktor-satir">
+            <div class="faktor-baslik">
+              <strong>${kacir(f.ad)}</strong>
+              <span><strong>${Math.round(f.puan)}</strong> / ${f.enFazla} puan (%${oran})</span>
+            </div>
+            <div class="cubuk-zemin" role="progressbar" aria-valuenow="${oran}" aria-valuemin="0" aria-valuemax="100" aria-label="${kacir(f.ad)}">
+              <div class="cubuk-dolgu ${oran < 50 ? "dusuk" : ""}" style="width:${oran}%"></div>
+            </div>
+            <div style="font-size:.86rem;color:var(--soluk);margin-top:3px">${kacir(f.aciklama)}</div>
+          </div>`;
+      })
+      .join("");
+
+    // Özet cümlesini adayın yapısal alanlarıyla çapraz kontrol edip kaynağını göster
+    function ozetKaynagiBul(cumle) {
+      const kucuk = cumle.toLocaleLowerCase("tr-TR");
+      const bulunanBeceriler = aday.beceriler.filter((b) => kucuk.includes(b.toLocaleLowerCase("tr-TR")));
+      const eksikIlanBecerisi = eksikBeceriler.filter((b) => kucuk.includes(b.toLocaleLowerCase("tr-TR")));
+
+      if (kucuk.includes("bulunamadı") || kucuk.includes("belirtilmemiş") || eksikIlanBecerisi.length > 0) {
+        return {
+          kaynak: `İlan–Beceri karşılaştırması (${eksikIlanBecerisi.join(", ") || "eksik alan"})`,
+          durum: "Eksik bilgi bildirimi",
+          uyari: false,
+        };
+      }
+      if (bulunanBeceriler.length > 0) {
+        return {
+          kaynak: `${aday.kaynak} · Beceriler (${bulunanBeceriler.join(", ")})`,
+          durum: "Kaynakla doğrulandı",
+          uyari: false,
+        };
+      }
+      if (kucuk.includes("yıl") || kucuk.includes("deneyim")) {
+        if (aday.deneyimYil !== null) {
+          return {
+            kaynak: `${aday.kaynak} · Deneyim süresi (${aday.deneyimYil} yıl)`,
+            durum: "Kaynakla doğrulandı",
+            uyari: false,
+          };
+        }
+        return {
+          kaynak: "Deneyim alanı özgeçmişte boş (null)",
+          durum: "Doğrulanamadı — ham özgeçmişten kontrol edin",
+          uyari: true,
+        };
+      }
+      if (Array.isArray(aday.diller) && aday.diller.some((d) => kucuk.includes(d.toLocaleLowerCase("tr-TR")))) {
+        return {
+          kaynak: `${aday.kaynak} · Dil bilgisi (${aday.diller.join(", ")})`,
+          durum: "Kaynakla doğrulandı",
+          uyari: false,
+        };
+      }
+      return {
+        kaynak: `${aday.kaynak} · Serbest metin (otomatik eşleşmedi)`,
+        durum: "Doğrulanamadı — model uydurmuş olabilir, kontrol edin",
+        uyari: true,
+      };
+    }
+
+    const ozetHtml = aday.ozet
+      ? `<ol class="ozet-listesi">` +
+        aday.ozet
+          .map((cumle, idx) => {
+            const bilgi = ozetKaynagiBul(cumle);
+            return `
+              <li>
+                <div><strong>${idx + 1}.</strong> ${kacir(cumle)}</div>
+                <div class="ozet-meta">
+                  <span><strong>Özgeçmiş kaynağı:</strong> ${kacir(bilgi.kaynak)}</span>
+                  <span class="etiket ${bilgi.uyari ? "uyari" : ""}">${kacir(bilgi.durum)}</span>
+                </div>
+              </li>`;
+          })
+          .join("") +
+        `</ol>`
+      : `<p class="uyari-kutu" style="margin-bottom:0">Bu aday için yapay zeka özeti henüz üretilmedi. Karar verirken yukarıdaki yapısal faktörleri ve ham özgeçmişi esas alın.</p>`;
+
+    const okulNotu = aday.okul
+      ? `Ham değer "${kacir(aday.okulHam)}" → MDM ana verisi "${kacir(aday.okul)}" (yalnızca standartlaştırma amaçlı, skora 0 etki).`
+      : `Ham değer "${kacir(aday.okulHam)}" ana veri sözlüğüyle eşleşmedi; skora etkisi 0'dır.`;
+
+    const beceriRozetleri = [
+      ...eslesenBeceriler.map((b) => `<span class="etiket">✓ ${kacir(b)}</span>`),
+      ...eksikBeceriler.map((b) => `<span class="etiket uyari">? ${kacir(b)} (metinde yok)</span>`),
+    ].join("");
 
     document.getElementById("icerik").innerHTML = `
-      ${sonuc.belirsiz ? `<p class="uyari-kutu"><strong>Sistem bu skordan emin değil.</strong> Bilinmeyen: ${sonuc.eksikler.join(", ")}. Eksik bilgi puan düşürmedi; adaydan istenmeli.</p>` : ""}
+      ${
+        sonuc.belirsiz
+          ? `<p class="uyari-kutu"><strong>Sistem bu skordan emin değil.</strong> Bilinmeyen alan: <strong>${kacir(sonuc.eksikler.join(", "))}</strong>. Eksik bilgi sıfır sayılmadı; skor yalnızca bilinen alanlardan ölçeklendi. Karar vermeden önce eksik bilgiyi adaydan teyit edin.</p>`
+          : ""
+      }
+
       <section class="kart">
-        <h2>Uygunluk skoru</h2>
-        <p class="sayi">${sonuc.skor} <small>/ 100</small></p>
-        <div class="tablo-kap"><table><thead><tr><th>Faktör</th><th>Puan</th><th>Açıklama</th></tr></thead><tbody>${faktorler}</tbody></table></div>
+        <div class="skor-ust">
+          <div>
+            <h2>Uygunluk skoru · ${kacir(aday.id)}</h2>
+            <p class="alt" style="margin-bottom:0">Sabit kurallı hesaplama (Beceri %60 · Deneyim %25 · Dil %15). Eğitilmiş kara kutu model kullanılmaz.</p>
+          </div>
+          <div style="text-align:right">
+            <div class="sayi">${sonuc.skor} <small>/ 100</small></div>
+            <span class="etiket ${sonuc.belirsiz ? "uyari" : ""}">${sonuc.belirsiz ? "Belirsiz · Teyit Gerekli" : "Tüm Faktörler Biliniyor"}</span>
+          </div>
+        </div>
+
+        <h3 style="font-size:.98rem;margin:12px 0 6px">En etkili faktörler</h3>
+        <div class="one-cikan">${ilkUcHtml}</div>
+
+        <h3 style="font-size:.98rem;margin:16px 0 10px">Faktör kırılımı</h3>
+        ${faktorCubuklari}
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--cizgi)">
+          <strong style="font-size:.9rem">İlan becerileri (${kacir(ilan.baslik)}):</strong>
+          <div class="beceri-listesi">${beceriRozetleri}</div>
+        </div>
       </section>
+
       <section class="kart">
-        <h2>Yapay zeka özeti</h2>
-        ${ozet}
-        <p class="alt">Kaynak: ${kacir(aday.kaynak)}, ${tarihYaz(aday.guncelleme)}</p>
+        <h2>Skora GİRMEYEN bilgiler ve nedenleri</h2>
+        <p class="alt" style="margin-bottom:12px">Aşağıdaki alanlar ayrımcılık riski, veri kalitesi veya işe uygunlukla ilgisizlik nedeniyle skor hesabına bilinçli olarak dahil edilmez.</p>
+        <div class="tablo-kap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dışlanan bilgi</th>
+                <th>Neden skora girmiyor?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Okul adı</strong></td>
+                <td>Kurum prestiji kaynaklı önyargıyı önlemek için. ${okulNotu}</td>
+              </tr>
+              <tr>
+                <td><strong>Fotoğraf, yaş (doğum tarihi), medeni durum, askerlik</strong></td>
+                <td>Ayrımcılık ve dolaylı (proxy) yanlılık riski; KVKK veri minimizasyonu gereği modele hiç girmez.</td>
+              </tr>
+              <tr>
+                <td><strong>Geçmiş işe alım tıklamaları (“mülakata çağır / ele”)</strong></td>
+                <td>6 yıllık tarihsel tercih ve önyargıları modele öğreteceği için eğitim etiketi olarak kullanılmaz.</td>
+              </tr>
+              <tr>
+                <td><strong>Platform davranış verisi (giriş sıklığı, başvuru hızı)</strong></td>
+                <td>Mesleki yetkinliği ölçmediği ve mobil/web kayıt tutarsızlığı taşıdığı için dışlanmıştır.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
-      <a class="dugme" href="karar.html?aday=${encodeURIComponent(aday.id)}">Karar ver</a>`;
+
+      <section class="kart">
+        <h2>Yapay zeka özeti (Skordan bağımsızdır)</h2>
+        <p class="uyari-kutu" style="margin-bottom:14px">
+          <strong>Dikkat · Halüsinasyon kontrolü:</strong> Bu özet bulut dil modeli tarafından <em>maskelenmiş</em> özgeçmiş metninden üretilir ve yukarıdaki skoru hesaplamaz. Dil modeli özgeçmişte olmayan bir bilgiyi uydurabilir; her cümlenin altındaki kaynak doğrulama etiketini kontrol edin.
+        </p>
+        ${ozetHtml}
+        <p class="alt" style="margin:12px 0 0;font-size:.88rem">
+          Veri kaynağı: ${kacir(aday.kaynak)} · Son güncelleme: ${tarihYaz(aday.guncelleme)} · Bulut API öncesi kişisel veriler maskelenir.
+        </p>
+      </section>
+
+      <div class="aksiyonlar">
+        <a class="dugme" href="karar.html?aday=${encodeURIComponent(aday.id)}">İnsan kararı ver →</a>
+        <a class="dugme ikincil" href="siralama.html">← Sıralamaya dön</a>
+      </div>`;
   </script>
 </body>
 </html>
