@@ -9,7 +9,7 @@ Her kaynak için aynı soruyu sorduk: Bu veri adayın işe uygunluğunu mu göst
 | **Özgeçmişler: beceri, deneyim, dil** | Evet | Uygunluk skoru; maskelenmiş metinden beş cümlelik özet | İlanın aradığı niteliklerle doğrudan karşılaştırılabilir. |
 | **Özgeçmişler: fotoğraf, doğum tarihi, medeni durum, askerlik** | **Hayır** | Yok | İşe uygunluğu göstermez. Askerlik cinsiyeti, doğum tarihi yaşı ele verir. Skora ve özete girmeden ayıklanır. |
 | **Geçmiş işe alım tıklamaları** (6 yıl) | **Hayır** | Yok | Uygunluğu değil, işverenlerin geçmiş tercihlerini gösterir. “Ele” tıklamasının nedeni kontenjanın dolması da olabilir. Kaydın çok olması bu sorunu gidermez, büyütür. |
-| **İlan metinleri** | Evet, taramadan sonra | Aranan beceri, deneyim ve dil | Karşılaştırmanın öteki yarısıdır. “Genç ve dinamik”, “askerliğini tamamlamış” gibi ifadeler ölçüte çevrilmez; işveren uyarılır (E3). |
+| **İlan metinleri** | Evet, taramadan sonra | Aranan beceri, deneyim ve dil | Karşılaştırmanın öteki yarısıdır. “Genç ve dinamik”, “askerliğini tamamlamış” gibi ifadeler ölçüte çevrilmez; işveren uyarılır (E3). İlk metin (`hamMetin`) ve yayımlanan temiz metin (`temizMetin`) ayrı saklanır; ilk metni aday görmez. |
 | **Platform davranış verisi** (giriş sıklığı, başvuru hızı) | **Hayır** | Yok | Yetkinliği ölçmez. Mobil ve web farklı kaydettiği için kullanılan cihaz da sonucu etkilerdi. |
 | **Profil güncelleme tarihi** | Sınırlı | Yalnızca “Eski bilgi” uyarısı | Verinin tazeliğini gösterir, adayın niteliğini göstermez. Skora girmez. |
 | **Okul ve şirket adları** | Sınırlı | Kayıt eşleştirme ve kalite ölçümü | Skora girmez: Okul adı gelir düzeyi ve çevre bilgisi taşıyabilir. |

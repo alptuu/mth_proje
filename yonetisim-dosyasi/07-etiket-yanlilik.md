@@ -15,7 +15,7 @@ Veri bilimcinin önerdiği etiket — altı yıllık "mülakata çağır / ele" 
 
 **Bu referansın kendi hataları:** Kurul da insandır; aynı özgeçmişi okuyan iki değerlendirici farklı karar verebilir. Bu yüzden her özgeçmiş iki değerlendiriciye gider, anlaşmazlık üçüncü kişiye taşınır ve değerlendiriciler adayın adını, fotoğrafını, okulunu görmez. Kurulun kararı da ölçülür: değerlendiriciler arası uyum düşerse metrik değil, önce kurul sorgulanır.
 
-**Geri besleme döngüsü.** Sıralama, gelecekte hangi adayın görüleceğini belirler; görülmeyen aday "başarılı aday" verisinde hiç yer almaz (H9 s5). Bu yüzden ileride eğitilmiş bir modele geçilirse eğitim verisi yalnızca sistemin kendi ürettiği sıralamalardan beslenemez; kurul örneklemi bu döngüyü kıran tek bağımsız kaynaktır.
+**Geri besleme döngüsü.** Sıralama, gelecekte hangi adayın görüleceğini belirler; görülmeyen aday "başarılı aday" verisinde hiç yer almaz (H9 s5). Bu yüzden ileride eğitilmiş bir modele geçilirse eğitim verisi yalnızca sistemin kendi ürettiği sıralamalardan beslenemez; kurul örneklemi bu döngüyü kıran bağımsız kaynaktır. Günlük kullanımda da **ikinci bakış** uygulanır: ilk 50'nin dışından kurayla seçilen 3 aday, skorları gösterilmeden incelenir (E3). Kura her uygun adayı yakalamaz; amaç garanti değil, düzenli kontroldür.
 
 ## Eksik ya da fazla temsil edilen gruplar
 
@@ -43,8 +43,10 @@ Cinsiyet kolonunu silmek yanlılığı silmez, yalnızca görünmez kılar (H9 s
 | **Kariyer boşluğu** | Cinsiyet, sağlık | Boşluk ayrı bir ceza değildir; yalnızca toplam deneyim süresi sayılır, aradaki kesinti skora yansımaz |
 | **Özgeçmiş formatı ve kaynağı** (taranmış PDF, eski Word, platform formu) | Yaş, dijital erişim | Skora girmez; yalnızca kalite metriği olarak izlenir. Ayrıştırma başarısı formata göre ölçülür |
 | **Fotoğraf** | Irk, etnik köken, yaş, cinsiyet, inanç | Hiç işlenmez (B6) |
-| **İlan metnindeki ifadeler** ("genç ve dinamik", "askerliğini tamamlamış") | Yaş, cinsiyet | Ölçüte çevrilmez. İlan taranır, işverene uyarı gösterilir (E3); ifade kaldırılmazsa ilan yapay zeka desteği olmadan yayımlanır |
+| **İlan metnindeki ifadeler** ("genç ve dinamik", "35 yaşını aşmamış", "bayan", "prezentabl", "askerliğini tamamlamış") | Yaş, cinsiyet, dış görünüş | Ölçüte çevrilmez. İlan taranır, işverene uyarı gösterilir (E3); ifade kaldırılmazsa ilan yapay zeka desteği olmadan yayımlanır |
 | **Platform davranışı** (giriş sıklığı, başvuru hızı) | Cihaz, internet erişimi, gelir | Hiç toplanmaz (B2) |
+
+**Bir kelimenin bedeli:** ILN-01 ilanındaki "genç" ifadesi ölçüt olsaydı 35 yaş ve üstü 27 aday hiç görülmeyecekti; kurul bu kişilerin 15'ini uygun bulmuştu (E7, sentetik veri, "genç" 35 yaş altı varsayıldı).
 
 **Paradoks:** Yanlılığı ölçmek için sildiğimiz bilgiye ihtiyacımız var. Çözüm, cinsiyet ve yaş grubunu skor motorunun okuyamadığı, erişimi kısıtlı ayrı bir denetim tablosunda tutmaktır (B6). AB Yapay Zeka Yasası md. 10/5 yüksek riskli sistemlerde bu amaçla veri işlenmesine sıkı güvencelerle izin verir.
 

@@ -12,7 +12,7 @@ Tutarlılık da önemlidir (“ODTÜ”, “METU”, “Orta Doğu Teknik Üniv.
 
 ## Metrik tablosu
 
-Eşikleri veri sahibi (İşe Alım Ürün Direktörü) onaylar; mühendislik ölçer. “Prototip” sütunu, 60 sentetik adayın 24.12.2026 tarihli ölçümüdür.
+Eşikleri veri sahibi (İşe Alım Ürün Direktörü) onaylar; mühendislik ölçer. “Prototip” sütunu, ILN-01 ilanındaki 60 sentetik adayın 24.12.2026 tarihli ölçümüdür.
 
 | Metrik | Nasıl ölçülür? | Eşik | Eşik aşılınca ne yapılır? | Sorumlu rol | Prototip |
 |---|---|---|---|---|---|
