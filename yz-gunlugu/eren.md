@@ -1,9 +1,7 @@
 # Yapay Zeka Kullanım Günlüğü: Eren
 
-<!-- En az 3 kayıt; en az biri yapay zekanın yanıldığı bir anı ve bunu nasıl fark ettiğini anlatsın. İşi yaptığın anda yaz, sonradan uydurma. -->
-
 | Tarih | Araç | Ne istedik? | Ne üretti? | Ne yaptık ve ne öğrendik? |
 |---|---|---|---|---|
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
+| 24.12.2026 | Antigravity (Gemini) | `prototip/aday.html` (E4) için faktör çubukları, skora girmeyen veriler tablosu ve kaynak doğrulamalı özet ekranı tasarlatmak. | İlk taslakta ortak `ortak/stil.css` dosyasından bağımsız farklı bir tema ve ilk 50 dışındaki liste için “daha düşük uygunluk” ifadesini kullandı. | **Yanılmayı fark edip düzelttik:** Grup ortak kararlarında ilk 50 dışındakiler için “henüz incelenmedi” ifadesi seçilmişti ve `prototip/ortak/` dosyalarına dokunmamamız gerekiyordu. E4 ekranını repo şablonunun kendi CSS değişkenleriyle (`--ana`, `--uyari`) ve ortak kararlarla uyumlu hâle getirdik. Yapay zeka araçları ekip içi kararları kendiliğinden bilemiyor; her çıktıyı ortak karar tablosuyla kontrol etmek şart. |
+| 24.12.2026 | Antigravity (Gemini) | `yonetisim-dosyasi/04-ustveri.md` için iş sözlüğü, 8 alanlı genişletilmiş veri sözleşmesi ve Mermaid soyağacı taslağı. | Altı kritik terimlik sözlük, `aday_basvuru_ozellik_seti` için 8 alanlı sözleşme ve özgeçmişten itiraza uzanan Mermaid akışı üretti. | “Ele” teriminin her zaman “uygun değil” anlamına gelmediğini (kontenjan dolması, pozisyon kapanması) ve geçmiş tıklamaların etiket olarak kullanılmayacağını B7 ile uyumlu olacak şekilde doğrulayıp düzenledik. |
+| 24.12.2026 | Antigravity (Gemini) | `yonetisim-dosyasi/08-model-karti-izleme.md` için 1 sayfalık model kartı, 3 paydaş düzeyi açıklanabilirlik ve drift/olay yönetimi tablosu. | Sabit kurallı skorlama ile bulut LLM özetini ayıran model kartı, E4/E6/E7 eşlemeli açıklanabilirlik tablosu ve 5 başlıkta izleme planı üretti. | Yanlılık nedeniyle durdurma yetkisinin (A) Ürün Müdüründe değil Risk ve Uyum'da olduğunu ve `A-003` eksik deneyim örneğinin sınırlamalarda açıkça yazıldığını kontrol edip onayladık. |
