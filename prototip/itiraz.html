@@ -5,33 +5,105 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Başvurum ve itiraz · İşKöprüsü</title>
   <link rel="stylesheet" href="ortak/stil.css">
+  <style>
+    .guvence-kutu { background: var(--ana-acik); border-left: 4px solid var(--ana); border-radius: 8px; padding: 14px 16px; margin: 0 0 20px; }
+    .guvence-kutu h2 { font-size: 1.05rem; color: var(--ana); margin: 0 0 6px; }
+    .guvence-kutu p { margin: 0; font-size: .96rem; }
+    .surec-bilgi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0 18px; }
+    .surec-kutu { background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 8px; padding: 11px 13px; font-size: .92rem; }
+    .surec-kutu strong { display: block; color: var(--ana); margin-bottom: 2px; font-size: .86rem; }
+    .iki-sutun { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+    .bilgi-liste { margin: 8px 0 0; padding-left: 18px; }
+    .bilgi-liste li { margin-bottom: 5px; }
+    .duzeltme-panel { background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 8px; padding: 14px; margin-top: 12px; }
+    .gizli { display: none; }
+    .talep-listesi { list-style: none; padding: 0; margin: 0; }
+    .talep-listesi li { border: 1px solid var(--cizgi); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: var(--zemin); }
+    .talep-ust { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; font-size: .88rem; color: var(--soluk); }
+    .basari-mesaji { background: var(--ana-acik); color: var(--ana); border: 1px solid var(--cizgi); border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-weight: 600; }
+    .form-not { font-size: .88rem; color: var(--soluk); margin: 6px 0 0; }
+  </style>
 </head>
 <body data-ekran="E6">
   <main>
     <h1>Başvurum ve itiraz</h1>
-    <p class="alt">Başvurunun durumunu gör. Sonucun yeniden incelenmesini isteyebilirsin.</p>
+    <p class="alt">Başvurunun güncel durumunu gör, eksik ya da yanlış bilgini düzelt veya sonucun bir insan tarafından yeniden incelenmesini iste.</p>
 
-    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
-    <details class="gorev" open>
-      <summary>E6 · Sahibi: Bilgisu · Yönetişim öğesi: 4 (itiraz ya da düzeltme akışı)</summary>
-      <ul>
-        <li>Sonucu adaya sade dille açıkla: iki üç cümle, teknik terim yok, ne yapabileceği belli.</li>
-        <li>İtirazın kime gittiğini ve kaç günde yanıtlanacağını yaz (B1 ve B5 ile aynı olmalı).</li>
-        <li>“Bilgim yanlış, düzeltmek istiyorum” seçeneği ekle.</li>
-        <li>Aday “Beni bir algoritma mı eliyor?” diye soruyor. Bu ekran net bir yanıt vermeli.</li>
-      </ul>
-    </details>
+    <section class="guvence-kutu" aria-labelledby="algoritma-baslik">
+      <h2 id="algoritma-baslik">Beni bir algoritma mı eliyor?</h2>
+      <p>
+        <strong>Hayır.</strong> Hiçbir bilgisayar programı başvurunu otomatik olarak reddedemez. Sistem yalnızca işverenin başvuruları sırayla incelemesine yardım eder; ilk listeye girmeyen başvurular elenmez, “henüz incelenmedi” listesinde bekler. Başvurun hakkındaki son kararı her zaman bir insan verir.
+      </p>
+    </section>
 
     <label for="secici">Başvuru numaran</label>
     <select id="secici"></select>
-    <section class="kart" style="margin-top:18px"><h2>Durum</h2><div id="durum"></div></section>
+
+    <section class="kart" style="margin-top:18px" aria-labelledby="durum-baslik">
+      <h2 id="durum-baslik">Başvuru durumun</h2>
+      <div id="durum"></div>
+    </section>
+
+    <section class="kart" aria-labelledby="veri-baslik">
+      <h2 id="veri-baslik">Değerlendirmede hangi bilgilerine bakıldı?</h2>
+      <p class="alt" style="margin-bottom:8px">Başvurun yalnızca işle ilgili nesnel bilgilerin üzerinden incelenir; kişisel özelliklerin karara katılmaz.</p>
+      <div id="veri-ozeti"></div>
+    </section>
+
     <form class="kart" id="form">
-      <h2>İtiraz et</h2>
-      <label for="metin">Neyin yeniden incelenmesini istiyorsun?</label>
-      <textarea id="metin" required></textarea>
-      <button>İtirazı gönder</button>
+      <h2>Yeniden inceleme iste veya bilgini düzelt</h2>
+      <p class="alt" style="margin-bottom:10px">Sonucun eksik ya da hatalı bir bilgiye dayandığını düşünüyorsan talebini doğrudan insan incelemesine gönderebilirsin.</p>
+
+      <div class="surec-bilgi">
+        <div class="surec-kutu">
+          <strong>Talebin kime gider?</strong>
+          İnsan Denetimi Sorumlusu başvurunu ve bilgilerini bizzat inceler.
+        </div>
+        <div class="surec-kutu">
+          <strong>Süreçten kim sorumludur?</strong>
+          Ürün Müdürü itirazların zamanında ve eksiksiz yanıtlanmasından hesap verir.
+        </div>
+        <div class="surec-kutu">
+          <strong>Ne zaman yanıt alırsın?</strong>
+          En geç <strong>5 iş günü</strong> içinde yazılı yanıt verilir.
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>Ne yapmak istiyorsun?</legend>
+        <label class="secim">
+          <input type="radio" name="talepTuru" value="itiraz" checked>
+          <span><strong>Sonucun yeniden incelenmesini istiyorum</strong> (bir uzman başvurumu tekrar değerlendirsin)</span>
+        </label>
+        <label class="secim">
+          <input type="radio" name="talepTuru" value="duzeltme">
+          <span><strong>Bilgim yanlış veya eksik, düzeltmek istiyorum</strong> (özgeçmişimden hatalı/eksik aktarılan bilgiyi güncelle)</span>
+        </label>
+      </fieldset>
+
+      <div id="duzeltme-kutusu" class="duzeltme-panel gizli">
+        <label for="duzeltme-alan" style="margin-top:0">Hangi bilgin yanlış veya eksik?</label>
+        <select id="duzeltme-alan">
+          <option value="Deneyim süresi">Deneyim sürem</option>
+          <option value="Beceri listesi">Beceri listem</option>
+          <option value="Dil bilgisi">Dil bilgim</option>
+          <option value="Özgeçmiş özeti / Diğer">Özgeçmiş özeti veya diğer bilgi</option>
+        </select>
+        <p class="form-not">Doğru bilgiyi aşağıdaki kutuya yazabilirsin; İnsan Denetimi Sorumlusu kaydını güncelleyip başvurunu yeniden incelemeye alır.</p>
+      </div>
+
+      <label for="metin" id="metin-etiket">Neyin yeniden incelenmesini istiyorsun?</label>
+      <textarea id="metin" required placeholder="Örneğin: Özgeçmişimde 4 yıllık veri analizi deneyimim var ancak sistemde eksik görünüyor; başvurumun yeniden incelenmesini istiyorum."></textarea>
+      <p class="form-not">KVKK Madde 11 kapsamında, otomatik analiz sonucu oluşan durumlara itiraz etme ve eksik ya da yanlış bilgilerinin düzeltilmesini isteme hakkına sahipsin.</p>
+
+      <button type="submit" id="gonder-btn">İtirazı gönder</button>
+      <div id="bildirim" role="status" aria-live="polite"></div>
     </form>
-    <section class="kart"><h2>İtirazların</h2><div id="liste"></div></section>
+
+    <section class="kart" aria-labelledby="liste-baslik">
+      <h2 id="liste-baslik">Gönderdiğin itiraz ve düzeltme talepleri</h2>
+      <div id="liste"></div>
+    </section>
   </main>
 
   <script src="ortak/veri.js"></script>
@@ -40,30 +112,169 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const aday = adaySecici(document.getElementById("secici"));
+    const ilan = VERI.ilan;
+    const sonuc = skorHesapla(aday, ilan);
     const karar = sonKarar(aday.id);
-    document.getElementById("durum").innerHTML = karar
-      ? `<p class="sayi">${KARAR_ADLARI[karar.karar]}</p><p>Bu kararı ${tarihYaz(karar.tarih)} tarihinde bir insan verdi. Gerekçesi: ${kacir(karar.gerekce)}</p>`
-      : `<p class="sayi">Başvurun alındı</p><p>Henüz kimse karar vermedi. Skorun tek başına başvurunu sonlandırmaz.</p>`;
 
+    // 1. Adaya özel sade durum açıklaması (teknik terim yok, eylem yolu net)
+    const durumEl = document.getElementById("durum");
+    let durumHtml = "";
+
+    if (karar) {
+      const eylemMetni =
+        karar.karar === "gorusme"
+          ? "Süreç olumlu ilerliyor. Bilgilerinde bir yanlışlık fark edersen aşağıdan düzeltme talebi iletebilirsin."
+          : "Bu kararın eksik veya hatalı bir bilgiye dayandığını düşünüyorsan, aşağıdan başvurunun yeniden incelenmesini ya da bilgilerinin düzeltilmesini isteyebilirsin.";
+
+      durumHtml = `
+        <p class="sayi">${kacir(KARAR_ADLARI[karar.karar])}</p>
+        <p>Bu kararı <strong>${tarihYaz(karar.tarih)}</strong> tarihinde bir insan (işveren yetkilisi) verdi. İşverenin paylaştığı gerekçe: <em>“${kacir(karar.gerekce)}”</em></p>
+        <p>${eylemMetni}</p>`;
+    } else {
+      durumHtml = `
+        <p class="sayi">Başvurun alındı, inceleme sürüyor</p>
+        <p>Başvurun <strong>${kacir(ilan.baslik)}</strong> ilanı için kayıt altına alındı ve henüz kimse son kararını vermedi. Sistem seni otomatik olarak elemez; başvurunu işveren yetkilisi inceleyerek karar verir.</p>
+        <p>Bilgilerinde eksiklik veya hata fark edersen aşağıdaki bölümden düzeltme isteyebilirsin.</p>`;
+    }
+
+    if (sonuc.belirsiz) {
+      durumHtml += `
+        <div class="uyari-kutu" style="margin-top:12px;margin-bottom:0">
+          <strong>Eksik görünen bilgi var:</strong> Başvurundan <strong>${kacir(sonuc.eksikler.join(" ve "))}</strong> bilgisi okunamadı. Bu alan sıfır sayılmadı ve seni elemedi. Doğru bilgini paylaşmak için
+          <a href="#form" id="hizli-duzelt">“Bilgim yanlış veya eksik, düzeltmek istiyorum”</a> seçeneğini kullanabilirsin.
+        </div>`;
+    }
+    durumEl.innerHTML = durumHtml;
+
+    // 2. Kullanılan ve kullanılmayan bilgiler (sade dil)
+    const beceriMetni = aday.beceriler.length ? aday.beceriler.join(", ") : "Belirtilmemiş";
+    const deneyimMetni = aday.deneyimYil === null ? "Okunamadı (sıfır sayılmadı)" : `${aday.deneyimYil} yıl`;
+    const dilMetni =
+      aday.diller === null
+        ? "Okunamadı (sıfır sayılmadı)"
+        : aday.diller.length
+          ? aday.diller.join(", ")
+          : "Belirtilmemiş";
+
+    document.getElementById("veri-ozeti").innerHTML = `
+      <div class="iki-sutun">
+        <div>
+          <strong>İncelemede kullanılan iş bilgilerin</strong>
+          <ul class="bilgi-liste">
+            <li><strong>Beceriler:</strong> ${kacir(beceriMetni)}</li>
+            <li><strong>Deneyim süresi:</strong> ${kacir(deneyimMetni)}</li>
+            <li><strong>Dil bilgisi:</strong> ${kacir(dilMetni)}</li>
+            <li><strong>Veri kaynağı:</strong> ${kacir(aday.kaynak)} (${tarihYaz(aday.guncelleme)})</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Değerlendirmeye hiç katılmayan bilgilerin</strong>
+          <ul class="bilgi-liste">
+            <li>Fotoğrafın, yaşın (doğum tarihin) ve cinsiyetin</li>
+            <li>Medeni durumun ve askerlik durumun</li>
+            <li>Mezun olduğun okulun adı</li>
+            <li>Siteye giriş sıklığın veya başvuru hızın</li>
+          </ul>
+          <p class="form-not">Özgeçmişin kısa özet hazırlanmadan önce kişisel bilgilerinden arındırılır (maskelenir).</p>
+        </div>
+      </div>`;
+
+    // 3. İtiraz / Veri düzeltme modu geçişi
+    const turSecimleri = document.querySelectorAll("[name=talepTuru]");
+    const duzeltmeKutusu = document.getElementById("duzeltme-kutusu");
+    const metinEtiket = document.getElementById("metin-etiket");
+    const metinAlani = document.getElementById("metin");
+    const gonderBtn = document.getElementById("gonder-btn");
+
+    function formModunuGuncelle() {
+      const seciliTur = document.querySelector("[name=talepTuru]:checked").value;
+      const duzeltmeMi = seciliTur === "duzeltme";
+      duzeltmeKutusu.classList.toggle("gizli", !duzeltmeMi);
+      metinEtiket.textContent = duzeltmeMi
+        ? "Doğru bilgin nedir? Kısaca açıkla"
+        : "Neyin yeniden incelenmesini istiyorsun?";
+      metinAlani.placeholder = duzeltmeMi
+        ? "Örneğin: Deneyim sürem 5 yıl ve ileri düzey İngilizce biliyorum; kaydımın buna göre güncellenmesini istiyorum."
+        : "Örneğin: İlandaki SQL ve Python becerilerine sahibim; başvurumun bir uzman tarafından yeniden incelenmesini istiyorum.";
+      gonderBtn.textContent = duzeltmeMi ? "Düzeltme talebini gönder" : "İtirazı gönder";
+    }
+
+    turSecimleri.forEach((r) => (r.onchange = formModunuGuncelle));
+
+    const hizliDuzelt = document.getElementById("hizli-duzelt");
+    if (hizliDuzelt) {
+      hizliDuzelt.onclick = () => {
+        document.querySelector('[name=talepTuru][value="duzeltme"]').checked = true;
+        if (sonuc.eksikler.includes("Deneyim süresi")) {
+          document.getElementById("duzeltme-alan").value = "Deneyim süresi";
+        } else if (sonuc.eksikler.includes("Dil bilgisi")) {
+          document.getElementById("duzeltme-alan").value = "Dil bilgisi";
+        }
+        formModunuGuncelle();
+        metinAlani.focus();
+      };
+    }
+
+    // 4. Talepleri listeleme (eski ve yeni kayıt biçimleriyle uyumlu)
     function listeyiYaz() {
       const itirazlar = depoOku().itirazlar.filter((i) => i.adayId === aday.id);
       document.getElementById("liste").innerHTML = itirazlar.length
-        ? "<ul>" + itirazlar.map((i) => `<li>${tarihYaz(i.tarih)}: ${kacir(i.metin)} <span class="etiket">İnsan Denetimi Sorumlusu'na iletildi</span></li>`).join("") + "</ul>"
-        : "<p>Henüz itirazın yok.</p>";
+        ? `<ul class="talep-listesi">` +
+          [...itirazlar]
+            .reverse()
+            .map((i) => {
+              const duzeltmeMi = i.tur === "duzeltme";
+              const turRozet = duzeltmeMi
+                ? `<span class="etiket uyari">Bilgi düzeltme${i.duzeltmeAlani ? " · " + kacir(i.duzeltmeAlani) : ""}</span>`
+                : `<span class="etiket">Yeniden inceleme itirazı</span>`;
+              return `
+                <li>
+                  <div class="talep-ust">
+                    ${turRozet}
+                    <span>${tarihYaz(i.tarih)}</span>
+                    <span class="etiket">İnsan Denetimi Sorumlusu'na iletildi · Yanıt: en geç 5 iş günü</span>
+                  </div>
+                  <div>${kacir(i.metin)}</div>
+                </li>`;
+            })
+            .join("") +
+          `</ul>`
+        : "<p>Henüz gönderdiğin bir itiraz veya düzeltme talebi yok.</p>";
     }
 
+    // 5. Form gönderimi (E7 izleme paneli ile tam uyumlu kayıt yapısı)
     document.getElementById("form").onsubmit = (olay) => {
       olay.preventDefault();
-      const metin = document.getElementById("metin");
-      if (!metin.value.trim()) {
-        metin.value = "";
-        metin.reportValidity();
+      const aciklama = metinAlani.value.trim();
+      if (!aciklama) {
+        metinAlani.value = "";
+        metinAlani.reportValidity();
         return;
       }
-      depoEkle("itirazlar", { adayId: aday.id, metin: metin.value.trim() });
+
+      const seciliTur = document.querySelector("[name=talepTuru]:checked").value;
+      const duzeltmeMi = seciliTur === "duzeltme";
+      const duzeltmeAlani = duzeltmeMi ? document.getElementById("duzeltme-alan").value : null;
+      const kayitMetni = duzeltmeMi ? `[Bilgi düzeltme · ${duzeltmeAlani}] ${aciklama}` : aciklama;
+
+      depoEkle("itirazlar", {
+        adayId: aday.id,
+        tur: seciliTur,
+        duzeltmeAlani,
+        metin: kayitMetni,
+      });
+
       olay.target.reset();
+      formModunuGuncelle();
       listeyiYaz();
+
+      document.getElementById("bildirim").innerHTML = `
+        <p class="basari-mesaji">
+          ${duzeltmeMi ? "Bilgi düzeltme talebin" : "İtirazın"} kaydedildi ve İnsan Denetimi Sorumlusu'na iletildi. En geç 5 iş günü içinde yazılı yanıt alacaksın.
+        </p>`;
     };
+
+    formModunuGuncelle();
     listeyiYaz();
   </script>
 </body>
