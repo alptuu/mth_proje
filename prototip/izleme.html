@@ -302,7 +302,7 @@
 
     document.getElementById("kararlar").innerHTML = listele(
       kararlar,
-      (k) => `<strong>${kacir(k.adayId)}</strong>, skor ${k.skor}: ${KARAR_ADLARI[k.karar]}${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}. ${kacir(k.gerekce)}`,
+      (k) => `<strong>${kacir(k.adayId)}</strong>, skor ${kacir(k.skorMetni ?? k.skor)}: ${KARAR_ADLARI[k.karar]}${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}. ${kacir(k.gerekce)}`,
       "Henüz karar yok."
     );
     document.getElementById("itirazlar").innerHTML = listele(

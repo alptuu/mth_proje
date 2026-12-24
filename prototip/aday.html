@@ -160,7 +160,7 @@
     document.getElementById("icerik").innerHTML = `
       ${
         sonuc.belirsiz
-          ? `<p class="uyari-kutu"><strong>Sistem bu skordan emin değil.</strong> Bilinmeyen alan: <strong>${kacir(sonuc.eksikler.join(", "))}</strong>. Eksik bilgi sıfır sayılmadı; skor yalnızca bilinen alanlardan ölçeklendi. Karar vermeden önce eksik bilgiyi adaydan teyit edin.</p>`
+          ? `<p class="uyari-kutu"><strong>Sistem bu skordan emin değil.</strong> Bilinmeyen alan: <strong>${kacir(sonuc.eksikler.join(", "))}</strong>. Skor bu yüzden aralık olarak gösteriliyor: eksik bilgi hiç puan getirmezse ${sonuc.enDusuk}, tam puan getirirse ${sonuc.enYuksek}. Sıralamada, yalnızca bilinen alanlardan hesaplanan ${sonuc.skor} puan kullanılıyor. Karar vermeden önce eksik bilgiyi adaydan teyit edin.</p>`
           : ""
       }
 
@@ -171,7 +171,7 @@
             <p class="alt" style="margin-bottom:0">Sabit kurallı hesaplama (Beceri %60 · Deneyim %25 · Dil %15). Eğitilmiş kara kutu model kullanılmaz.</p>
           </div>
           <div style="text-align:right">
-            <div class="sayi">${sonuc.skor} <small>/ 100</small></div>
+            <div class="sayi">${skorMetni(sonuc)} <small>/ 100</small></div>
             <span class="etiket ${sonuc.belirsiz ? "uyari" : ""}">${sonuc.belirsiz ? "Belirsiz · Teyit Gerekli" : "Tüm Faktörler Biliniyor"}</span>
           </div>
         </div>

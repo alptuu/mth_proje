@@ -44,12 +44,22 @@ function skorHesapla(aday, ilan) {
   const toplam = faktorler.reduce((t, f) => t + f.puan, 0);
   const olabilecek = faktorler.reduce((t, f) => t + f.enFazla, 0);
 
+  // Bilinmeyen alanlar hiç puan getirmezse en düşük, tam puan getirirse en yüksek skor çıkar.
+  const enCok = AGIRLIK.beceri + AGIRLIK.deneyim + AGIRLIK.dil;
+
   return {
-    skor: Math.round((100 * toplam) / olabilecek),
+    skor: Math.round((100 * toplam) / olabilecek), // sıralamada kullanılır
+    enDusuk: Math.round(toplam),
+    enYuksek: Math.round(toplam + enCok - olabilecek),
     faktorler,
     eksikler,
     belirsiz: eksikler.length > 0,
   };
+}
+
+// Ekranda gösterilecek skor: bilgi eksikse aralık ("75–100"), değilse tek puan.
+function skorMetni(sonuc) {
+  return sonuc.belirsiz ? `${sonuc.enDusuk}–${sonuc.enYuksek}` : String(sonuc.skor);
 }
 
 // Adayları skora göre sıralar. Her öğe: { aday, sonuc }
