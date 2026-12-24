@@ -17,6 +17,7 @@
 .kart[data-rol] { border-top: 5px solid var(--ana); }
 .kart[data-rol] h2 { color: var(--ana); }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--zemin); color: var(--murekkep); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
 main { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
 h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 6px; }
@@ -56,7 +57,7 @@ legend { font-weight: 600; padding: 0; }
 input[type=number], select, textarea { font: inherit; padding: 9px; border: 1px solid #8b9a97; border-radius: 7px; background: #fff; width: 100%; max-width: 440px; }
 textarea { min-height: 96px; max-width: 100%; }
 button, .dugme { font: inherit; font-weight: 600; background: var(--ana); color: #fff; border: 0; border-radius: 7px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 12px; }
-button.ikincil { background: transparent; color: var(--ana); border: 1px solid var(--ana); }
+button.ikincil, .dugme.ikincil { background: transparent; color: var(--ana); border: 1px solid var(--ana); }
 
 /* Görev kutuları: teslimden önce HTML dosyalarından silinecek */
 .gorev { border: 2px dashed #b27a1e; background: #fffaf0; border-radius: 10px; padding: 14px 18px; margin: 0 0 24px; font-size: .94rem; }
