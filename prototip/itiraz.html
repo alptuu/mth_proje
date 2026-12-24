@@ -128,7 +128,7 @@
 
       durumHtml = `
         <p class="sayi">${kacir(KARAR_ADLARI[karar.karar])}</p>
-        <p>Bu kararı <strong>${tarihYaz(karar.tarih)}</strong> tarihinde bir insan (işveren yetkilisi) verdi. İşverenin paylaştığı gerekçe: <em>“${kacir(karar.gerekce)}”</em></p>
+        <p>Bu kararı <strong>${tarihYaz(karar.tarih)}</strong> tarihinde bir insan (${kacir(karar.rol || "İşveren yetkilisi")}) verdi. Gerekçesi: <em>“${kacir(karar.gerekce)}”</em></p>
         <p>${eylemMetni}</p>`;
     } else {
       durumHtml = `
@@ -224,6 +224,10 @@
             .reverse()
             .map((i) => {
               const duzeltmeMi = i.tur === "duzeltme";
+              const yanit = itirazYaniti(i);
+              const durumMetni = yanit
+                ? `Yanıtlandı · ${tarihYaz(yanit.tarih)} · ${kacir(yanit.rol || "İşveren yetkilisi")}`
+                : "İnsan Denetimi Sorumlusu'na iletildi · Yanıt: en geç 5 iş günü";
               const turRozet = duzeltmeMi
                 ? `<span class="etiket uyari">Bilgi düzeltme${i.duzeltmeAlani ? " · " + kacir(i.duzeltmeAlani) : ""}</span>`
                 : `<span class="etiket">Yeniden inceleme itirazı</span>`;
@@ -232,7 +236,7 @@
                   <div class="talep-ust">
                     ${turRozet}
                     <span>${tarihYaz(i.tarih)}</span>
-                    <span class="etiket">İnsan Denetimi Sorumlusu'na iletildi · Yanıt: en geç 5 iş günü</span>
+                    <span class="etiket">${durumMetni}</span>
                   </div>
                   <div>${kacir(i.metin)}</div>
                 </li>`;

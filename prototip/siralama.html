@@ -69,13 +69,15 @@
 
     function satir({ aday, sonuc }) {
       const karar = sonKarar(aday.id);
+      const bekleyen = bekleyenItirazlar(aday.id);
+      const talep = bekleyen.some((i) => i.tur !== "duzeltme") ? "İtiraz var" : bekleyen.length ? "Düzeltme talebi var" : "";
       return `<tr>
         <td>${kacir(aday.id)}</td>
         <td><strong>${sonuc.skor}</strong></td>
         <td>${sonuc.belirsiz ? '<span class="etiket uyari">Bilgi eksik</span>' : "Yok"}</td>
         <td>${kacir(aday.kaynak)}</td>
         <td>${tarihYaz(aday.guncelleme)}${eskiMi(aday) ? ` <span class="etiket uyari">Eski bilgi (${yasGun(aday)} gün)</span>` : ""}</td>
-        <td>${karar ? KARAR_ADLARI[karar.karar] : "Bekliyor"}</td>
+        <td>${karar ? KARAR_ADLARI[karar.karar] : "Bekliyor"}${talep && ` <span class="etiket uyari">${talep}</span>`}</td>
         <td><a href="aday.html?aday=${encodeURIComponent(aday.id)}">İncele</a></td>
       </tr>`;
     }

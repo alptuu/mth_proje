@@ -38,3 +38,12 @@ function yeniAdayNo() {
 function sonKarar(adayId) {
   return depoOku().kararlar.filter((k) => k.adayId === adayId).at(-1);
 }
+
+// Bir itirazı yanıtlayan karar: itirazdan sonra o aday için verilen ilk karar. Yoksa itiraz bekliyordur.
+function itirazYaniti(itiraz) {
+  return depoOku().kararlar.find((k) => k.adayId === itiraz.adayId && k.tarih > itiraz.tarih);
+}
+
+function bekleyenItirazlar(adayId) {
+  return depoOku().itirazlar.filter((i) => i.adayId === adayId && !itirazYaniti(i));
+}
