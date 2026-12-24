@@ -53,7 +53,25 @@ Yapay zeka özetleri de önceden yazılmış sahte (mock) metinlerdir; hiçbir v
 Bütün adaylar kurgusaldır. İlk 8 örnek kaydı Claude Code üretti; farklı okul yazımları, eksik alanlar ve eski tarihli özgeçmişler bilerek eklendi.
 Cinsiyet ve yaş grubu yalnızca adillik ölçümü için ayrı bir tabloda durur; skor hesabına girmez.
 
-TODO(Umut): 60 adaya çıkarırken kullanılan yöntem, istem ve dağılım kontrolleri.
+**Nasıl üretildi?** Kalan 52 aday (`A-009`–`A-060`), Claude Code ile yazılan `araclar/sentetik-veri.js` betiğinden gelir. Claude Code'dan istenen: aday sayısını 60'a çıkarmak, ilk 8 adayı değiştirmemek, farklı okul yazımları, eksik alanlar ve eski tarihler eklemek. Adaylar dil modeline tek tek yazdırılmadı; dağılım kuralları betikte açıkça durur. Tohum sabit olduğu için `node araclar/sentetik-veri.js` her seferinde aynı adayları verir.
+
+**Kurallar**
+
+- Cinsiyet 30 kadın, 30 erkek olacak şekilde sabitlendi. Yaş grupları: 18-24 (12), 25-34 (21), 35-44 (14), 45-54 (9), 55+ (4).
+- Beceri ve dil, cinsiyete ve yaşa bakılmadan çekildi. Yalnızca deneyim süresi yaşa bağlıdır.
+- Eksik alan yalnızca PDF ve Word özgeçmişlerde oluşur; özgeçmişten okunamayan bilgiyi temsil eder.
+- `denetim` tablosundaki `kurulUygun`, bağımsız bir kurulun sentetik kararıdır: en az 3 beceri ve 2 yıl deneyim, betikle üretilen adaylarda %10 olasılıkla ters karar. Skor hesabı bu alanı okumaz.
+
+**Dağılım kontrolü (24.12.2026)**
+
+| Kontrol | Sonuç |
+|---|---|
+| Deneyimi ya da dili bilinmeyen aday | 13 / 60 (%21,7); kadınlarda 9, erkeklerde 4 |
+| Okulu ana veriyle eşleşen aday | 54 / 60 (%90) |
+| Özgeçmişi 90 günden eski aday | 16 / 60 (%26,7) |
+| İlk 50'ye girme oranı | Kadın 23/30, erkek 27/30; ayrımcı etki oranı 0,85 |
+
+Sonuçları görüp veriyi değiştirmedik. Eksik alanların kadınlarda daha çok çıkması rastlantıdır, ama küçük sentetik veride de temsil sorunu oluşabildiğini gösterir. 55+ grubunda yalnızca 4 aday var; bu gruptan oran çıkarılmamalıdır.
 
 ## GitHub Pages ile yayın
 
