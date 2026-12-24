@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Başvuru · İşKöprüsü</title>
+  <link rel="stylesheet" href="ortak/stil.css">
+</head>
+<body data-ekran="E2">
+  <main>
+    <h1>Başvuru</h1>
+    <p class="alt">Veri Analisti ilanına başvuruyorsun.</p>
+
+    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
+    <details class="gorev" open>
+      <summary>E2 · Sahibi: Berya · Yönetişim öğesi: 5 (aydınlatma ve amaç bilgisi)</summary>
+      <ul>
+        <li>Aydınlatma metnini yaz: hangi veri, hangi amaçla, ne kadar süre, kime aktarılıyor, haklar neler (B6 ile aynı olmalı).</li>
+        <li>Kullanılan ve kullanılmayan verileri iki ayrı liste hâlinde göster.</li>
+        <li>“Okudum” kutusu açık rıza değildir; ikisini karıştırma.</li>
+      </ul>
+    </details>
+
+    <section class="kart">
+      <h2>Verilerin nasıl kullanılacak?</h2>
+      <p>TODO(Berya): aydınlatma metni buraya gelecek.</p>
+    </section>
+
+    <form class="kart" id="form">
+      <h2>Başvuru bilgileri</h2>
+      <fieldset><legend>Becerilerin</legend><div id="beceriler"></div></fieldset>
+      <label for="deneyim">Deneyim (yıl)</label>
+      <input type="number" id="deneyim" min="0" max="50" aria-describedby="deneyim-not">
+      <p class="alt" id="deneyim-not">Boş bırakırsan “bilinmiyor” olarak kaydedilir, sıfır sayılmaz.</p>
+      <label class="secim"><input type="checkbox" id="dil"> İngilizce biliyorum</label>
+      <label class="secim"><input type="checkbox" required> Aydınlatma metnini okudum</label>
+      <button>Başvur</button>
+    </form>
+  </main>
+
+  <script src="ortak/veri.js"></script>
+  <script src="ortak/skor.js"></script>
+  <script src="ortak/depo.js"></script>
+  <script src="ortak/kabuk.js"></script>
+  <script>
+    document.getElementById("beceriler").innerHTML = VERI.ilan.beceriler
+      .map((b) => `<label class="secim"><input type="checkbox" name="beceri" value="${kacir(b)}"> ${kacir(b)}</label>`)
+      .join("");
+
+    document.getElementById("form").onsubmit = (olay) => {
+      olay.preventDefault();
+      const deneyim = document.getElementById("deneyim").value;
+      const id = yeniAdayNo();
+      depoEkle("basvurular", {
+        id,
+        beceriler: [...document.querySelectorAll("[name=beceri]:checked")].map((k) => k.value),
+        deneyimYil: deneyim === "" ? null : Number(deneyim),
+        diller: document.getElementById("dil").checked ? ["İngilizce"] : [],
+        okulHam: null,
+        okul: null,
+        kaynak: "Platform formu",
+        guncelleme: new Date().toLocaleDateString("sv-SE"), // yerel tarih, YYYY-AA-GG
+        ozet: null,
+      });
+      location.href = "itiraz.html?aday=" + id;
+    };
+  </script>
+</body>
+</html>

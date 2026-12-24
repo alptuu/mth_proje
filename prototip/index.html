@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akıllı Ön Eleme prototipi · İşKöprüsü</title>
+  <link rel="stylesheet" href="ortak/stil.css">
+</head>
+<body data-ekran="E1">
+  <main>
+    <h1>Akıllı Ön Eleme prototipi</h1>
+    <p class="alt">İşverenin başvuruları önceliklendirmesine yardım eder. Kimseyi elemez; karar insandadır.</p>
+
+    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
+    <details class="gorev" open>
+      <summary>E1 · Sahibi: Alptuğ · Yönetişim öğesi: 1 (yapay zeka bildirimi)</summary>
+      <ul>
+        <li>Sistemin ne yaptığını ve ne yapmadığını anlatan kısa bir metin ekle.</li>
+        <li>Ana senaryoyu adım adım gösteren bir bölüm ekle (demo buradan başlayacak).</li>
+        <li>Bildirim metnini <code>ortak/kabuk.js</code> içinde grupla kararlaştır.</li>
+      </ul>
+    </details>
+
+    <div class="izgara">
+      <section class="kart"><h2>Aday</h2><p>Başvuru yap, verinin nasıl kullanıldığını gör, sonuca itiraz et.</p><a class="dugme" href="basvuru.html">Başvuruya git</a></section>
+      <section class="kart"><h2>İşveren</h2><p>Başvuruları gör, skorun nedenini incele, kararı kendin ver.</p><a class="dugme" href="siralama.html">Sıralamaya git</a></section>
+      <section class="kart"><h2>Yönetim</h2><p>Kararları, itirazları, veri kalitesini ve adilliği izle.</p><a class="dugme" href="izleme.html">Panele git</a></section>
+    </div>
+    <p><button class="ikincil" id="sifirla">Demo kayıtlarını sıfırla</button> <span id="durum" role="status"></span></p>
+  </main>
+
+  <script src="ortak/veri.js"></script>
+  <script src="ortak/skor.js"></script>
+  <script src="ortak/depo.js"></script>
+  <script src="ortak/kabuk.js"></script>
+  <script>
+    document.getElementById("sifirla").onclick = () => {
+      depoSifirla();
+      document.getElementById("durum").textContent = "Eklenen başvurular, kararlar ve itirazlar silindi.";
+    };
+  </script>
+</body>
+</html>

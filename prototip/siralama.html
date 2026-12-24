@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Başvuru sıralaması · İşKöprüsü</title>
+  <link rel="stylesheet" href="ortak/stil.css">
+</head>
+<body data-ekran="E3">
+  <main>
+    <h1>Başvuru sıralaması</h1>
+    <p class="alt">İlan: Veri Analisti. Adaylar takma adla gösterilir.</p>
+
+    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
+    <details class="gorev" open>
+      <summary>E3 · Sahibi: Umut · Yönetişim öğesi: 6 (belirsizlik) ve 8 (veri kaynağı ve tazelik)</summary>
+      <ul>
+        <li>Aday sayısını 60'a çıkar; ikinci listenin dolduğunu kontrol et.</li>
+        <li>Eski tarihli özgeçmişleri uyarıyla işaretle (eşik B3'teki güncellik metriğiyle aynı olmalı).</li>
+        <li>İlandaki “genç ve dinamik” ifadesi için işverene uyarı göster (<code>VERI.ilan.hamMetin</code>).</li>
+        <li>“Bilgi eksik” ne demek, işveren ne yapmalı? Kısa bir açıklama ekle.</li>
+      </ul>
+    </details>
+
+    <section class="kart">
+      <h2>Öncelikli inceleme listesi</h2>
+      <div class="tablo-kap"><table>
+        <thead><tr><th>Aday</th><th>Skor</th><th>Belirsizlik</th><th>Veri kaynağı</th><th>Güncelleme</th><th>Karar</th><th></th></tr></thead>
+        <tbody id="ilk"></tbody>
+      </table></div>
+    </section>
+    <section class="kart">
+      <h2>Henüz incelenmedi</h2>
+      <p>Bu adaylar elenmedi. Sıralamada ilk 50'nin dışında kaldılar ve incelenmeyi bekliyorlar.</p>
+      <div class="tablo-kap"><table>
+        <thead><tr><th>Aday</th><th>Skor</th><th>Belirsizlik</th><th>Veri kaynağı</th><th>Güncelleme</th><th>Karar</th><th></th></tr></thead>
+        <tbody id="kalan"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <script src="ortak/veri.js"></script>
+  <script src="ortak/skor.js"></script>
+  <script src="ortak/depo.js"></script>
+  <script src="ortak/kabuk.js"></script>
+  <script>
+    function satir({ aday, sonuc }) {
+      const karar = sonKarar(aday.id);
+      return `<tr>
+        <td>${kacir(aday.id)}</td>
+        <td><strong>${sonuc.skor}</strong></td>
+        <td>${sonuc.belirsiz ? '<span class="etiket uyari">Bilgi eksik</span>' : "Yok"}</td>
+        <td>${kacir(aday.kaynak)}</td>
+        <td>${tarihYaz(aday.guncelleme)}</td>
+        <td>${karar ? KARAR_ADLARI[karar.karar] : "Bekliyor"}</td>
+        <td><a href="aday.html?aday=${encodeURIComponent(aday.id)}">İncele</a></td>
+      </tr>`;
+    }
+
+    const sirali = sirala(tumAdaylar(), VERI.ilan);
+    const bos = '<tr><td colspan="7">Bu listede aday yok.</td></tr>';
+    document.getElementById("ilk").innerHTML = sirali.slice(0, ILK_LISTE).map(satir).join("") || bos;
+    document.getElementById("kalan").innerHTML = sirali.slice(ILK_LISTE).map(satir).join("") || bos;
+  </script>
+</body>
+</html>

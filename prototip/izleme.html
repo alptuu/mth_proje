@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İzleme paneli · İşKöprüsü</title>
+  <link rel="stylesheet" href="ortak/stil.css">
+</head>
+<body data-ekran="E7">
+  <main>
+    <h1>İzleme paneli</h1>
+    <p class="alt">Kararlar, itirazlar, veri kalitesi ve adillik göstergeleri.</p>
+
+    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
+    <details class="gorev" open>
+      <summary>E7 · Sahibi: Berya · Yönetişim öğesi: 7 (yönetici izleme paneli)</summary>
+      <ul>
+        <li>Adillik: <code>VERI.denetim</code> ile gruplara göre ilk listeye girme oranını ve ayrımcı etki oranını hesapla. 0,80'in altını uyarıyla göster.</li>
+        <li>Kalite: B3'teki metriklerden en az üçünü eşiğiyle birlikte göster (tanımları Umut'tan al).</li>
+        <li>Kayma: B8'deki PSI eşikleriyle örnek bir gösterge ekle; değer uydurmaysa “örnek veri” yaz.</li>
+        <li>Her uyarının yanında kimin ne yapacağı yazsın.</li>
+      </ul>
+    </details>
+
+    <div class="izgara" id="kartlar" style="margin-bottom:18px"></div>
+    <section class="kart"><h2>Adillik</h2><p>TODO(Berya): gruplara göre oranlar ve ayrımcı etki oranı.</p></section>
+    <section class="kart"><h2>Veri kalitesi ve kayma</h2><p>TODO(Berya): metrik, eşik, durum ve sorumlu rol tablosu.</p></section>
+    <section class="kart"><h2>Son kararlar</h2><div id="kararlar"></div></section>
+    <section class="kart"><h2>Gelen itirazlar</h2><div id="itirazlar"></div></section>
+  </main>
+
+  <script src="ortak/veri.js"></script>
+  <script src="ortak/skor.js"></script>
+  <script src="ortak/depo.js"></script>
+  <script src="ortak/kabuk.js"></script>
+  <script>
+    const { kararlar, itirazlar } = depoOku();
+    const adaylar = tumAdaylar();
+    const eksikli = adaylar.filter((a) => skorHesapla(a, VERI.ilan).belirsiz).length;
+    const gecersiz = kararlar.filter((k) => k.gecersizKildi).length;
+
+    const kartlar = [
+      ["Toplam başvuru", adaylar.length],
+      ["Bilgisi eksik başvuru", `%${Math.round((100 * eksikli) / adaylar.length)}`],
+      ["İnsan kararı", kararlar.length],
+      ["Geçersiz kılınan skor", gecersiz],
+      ["Gelen itiraz", itirazlar.length],
+    ];
+    document.getElementById("kartlar").innerHTML = kartlar
+      .map(([ad, deger]) => `<div class="kart"><div class="sayi">${deger}</div>${ad}</div>`)
+      .join("");
+
+    const listele = (kayitlar, yaz, bos) =>
+      kayitlar.length ? "<ul>" + [...kayitlar].reverse().map((k) => `<li>${yaz(k)}</li>`).join("") + "</ul>" : `<p>${bos}</p>`;
+
+    document.getElementById("kararlar").innerHTML = listele(
+      kararlar,
+      (k) => `<strong>${kacir(k.adayId)}</strong>, skor ${k.skor}: ${KARAR_ADLARI[k.karar]}${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}. ${kacir(k.gerekce)}`,
+      "Henüz karar yok."
+    );
+    document.getElementById("itirazlar").innerHTML = listele(
+      itirazlar,
+      (i) => `<strong>${kacir(i.adayId)}</strong>, ${tarihYaz(i.tarih)}: ${kacir(i.metin)}`,
+      "Henüz itiraz yok."
+    );
+  </script>
+</body>
+</html>

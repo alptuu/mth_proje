@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Başvurum ve itiraz · İşKöprüsü</title>
+  <link rel="stylesheet" href="ortak/stil.css">
+</head>
+<body data-ekran="E6">
+  <main>
+    <h1>Başvurum ve itiraz</h1>
+    <p class="alt">Başvurunun durumunu gör. Sonucun yeniden incelenmesini isteyebilirsin.</p>
+
+    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
+    <details class="gorev" open>
+      <summary>E6 · Sahibi: Bilgisu · Yönetişim öğesi: 4 (itiraz ya da düzeltme akışı)</summary>
+      <ul>
+        <li>Sonucu adaya sade dille açıkla: iki üç cümle, teknik terim yok, ne yapabileceği belli.</li>
+        <li>İtirazın kime gittiğini ve kaç günde yanıtlanacağını yaz (B1 ve B5 ile aynı olmalı).</li>
+        <li>“Bilgim yanlış, düzeltmek istiyorum” seçeneği ekle.</li>
+        <li>Aday “Beni bir algoritma mı eliyor?” diye soruyor. Bu ekran net bir yanıt vermeli.</li>
+      </ul>
+    </details>
+
+    <label for="secici">Başvuru numaran</label>
+    <select id="secici"></select>
+    <section class="kart" style="margin-top:18px"><h2>Durum</h2><div id="durum"></div></section>
+    <form class="kart" id="form">
+      <h2>İtiraz et</h2>
+      <label for="metin">Neyin yeniden incelenmesini istiyorsun?</label>
+      <textarea id="metin" required></textarea>
+      <button>İtirazı gönder</button>
+    </form>
+    <section class="kart"><h2>İtirazların</h2><div id="liste"></div></section>
+  </main>
+
+  <script src="ortak/veri.js"></script>
+  <script src="ortak/skor.js"></script>
+  <script src="ortak/depo.js"></script>
+  <script src="ortak/kabuk.js"></script>
+  <script>
+    const aday = adaySecici(document.getElementById("secici"));
+    const karar = sonKarar(aday.id);
+    document.getElementById("durum").innerHTML = karar
+      ? `<p class="sayi">${KARAR_ADLARI[karar.karar]}</p><p>Bu kararı ${tarihYaz(karar.tarih)} tarihinde bir insan verdi. Gerekçesi: ${kacir(karar.gerekce)}</p>`
+      : `<p class="sayi">Başvurun alındı</p><p>Henüz kimse karar vermedi. Skorun tek başına başvurunu sonlandırmaz.</p>`;
+
+    function listeyiYaz() {
+      const itirazlar = depoOku().itirazlar.filter((i) => i.adayId === aday.id);
+      document.getElementById("liste").innerHTML = itirazlar.length
+        ? "<ul>" + itirazlar.map((i) => `<li>${tarihYaz(i.tarih)}: ${kacir(i.metin)} <span class="etiket">İnsan Denetimi Sorumlusu'na iletildi</span></li>`).join("") + "</ul>"
+        : "<p>Henüz itirazın yok.</p>";
+    }
+
+    document.getElementById("form").onsubmit = (olay) => {
+      olay.preventDefault();
+      const metin = document.getElementById("metin");
+      if (!metin.value.trim()) {
+        metin.value = "";
+        metin.reportValidity();
+        return;
+      }
+      depoEkle("itirazlar", { adayId: aday.id, metin: metin.value.trim() });
+      olay.target.reset();
+      listeyiYaz();
+    };
+    listeyiYaz();
+  </script>
+</body>
+</html>

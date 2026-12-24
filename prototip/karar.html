@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karar · İşKöprüsü</title>
+  <link rel="stylesheet" href="ortak/stil.css">
+</head>
+<body data-ekran="E5">
+  <main>
+    <h1>Karar</h1>
+    <p class="alt">Skor bir öneridir. Kararı ve gerekçesini sen yazarsın.</p>
+
+    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
+    <details class="gorev" open>
+      <summary>E5 · Sahibi: Alptuğ · Yönetişim öğesi: 3 (insan onayı ve geçersiz kılma)</summary>
+      <ul>
+        <li>Kararı kimin verdiğini (rol) kayda ekle; B5'teki RACI ile aynı olmalı.</li>
+        <li>Kısa ya da anlamsız gerekçeyi engelle; adayın bu gerekçeyi görebileceğini işverene söyle.</li>
+        <li>Skora bakmadan onaylamayı zorlaştıran bir adım düşün (otomasyon yanlılığı).</li>
+      </ul>
+    </details>
+
+    <label for="secici">Aday</label>
+    <select id="secici"></select>
+    <p id="skor" style="margin-top:14px"></p>
+    <form class="kart" id="form">
+      <fieldset>
+        <legend>Kararın</legend>
+        <label class="secim"><input type="radio" name="karar" value="gorusme" required> Görüşmeye çağır</label>
+        <label class="secim"><input type="radio" name="karar" value="beklet"> Değerlendirmeyi sürdür</label>
+        <label class="secim"><input type="radio" name="karar" value="olumsuz"> Olumsuz</label>
+      </fieldset>
+      <label class="secim"><input type="checkbox" id="gecersiz"> Yapay zekanın skoruna katılmıyorum, geçersiz kılıyorum</label>
+      <label for="gerekce">Gerekçe (zorunlu)</label>
+      <textarea id="gerekce" required></textarea>
+      <button>Kararı kaydet</button>
+    </form>
+    <section class="kart"><h2>Karar geçmişi</h2><div id="gecmis"></div></section>
+  </main>
+
+  <script src="ortak/veri.js"></script>
+  <script src="ortak/skor.js"></script>
+  <script src="ortak/depo.js"></script>
+  <script src="ortak/kabuk.js"></script>
+  <script>
+    const aday = adaySecici(document.getElementById("secici"));
+    const skor = skorHesapla(aday, VERI.ilan).skor;
+    document.getElementById("skor").innerHTML =
+      `Skor: <strong>${skor}</strong>. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Neden bu skor?</a>`;
+
+    function gecmisiYaz() {
+      const kararlar = depoOku().kararlar.filter((k) => k.adayId === aday.id);
+      document.getElementById("gecmis").innerHTML = kararlar.length
+        ? "<ul>" + kararlar.map((k) => `<li><strong>${KARAR_ADLARI[k.karar]}</strong>${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}, ${tarihYaz(k.tarih)}: ${kacir(k.gerekce)}</li>`).join("") + "</ul>"
+        : "<p>Bu aday için henüz karar verilmedi.</p>";
+    }
+
+    document.getElementById("form").onsubmit = (olay) => {
+      olay.preventDefault();
+      const gerekce = document.getElementById("gerekce");
+      if (!gerekce.value.trim()) {
+        gerekce.value = "";
+        gerekce.reportValidity();
+        return;
+      }
+      depoEkle("kararlar", {
+        adayId: aday.id,
+        skor, // karar anındaki skor kayda geçer; sonradan hesaplanırsa farklı çıkabilir
+        karar: document.querySelector("[name=karar]:checked").value,
+        gecersizKildi: document.getElementById("gecersiz").checked,
+        gerekce: gerekce.value.trim(),
+      });
+      olay.target.reset();
+      gecmisiYaz();
+    };
+    gecmisiYaz();
+  </script>
+</body>
+</html>

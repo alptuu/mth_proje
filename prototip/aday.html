@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neden bu skor? · İşKöprüsü</title>
+  <link rel="stylesheet" href="ortak/stil.css">
+</head>
+<body data-ekran="E4">
+  <main>
+    <h1>Neden bu skor?</h1>
+    <p class="alt">Skoru oluşturan faktörler ve yapay zeka özeti.</p>
+
+    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
+    <details class="gorev" open>
+      <summary>E4 · Sahibi: Eren · Yönetişim öğesi: 2 (“Neden bu sonuç?” paneli)</summary>
+      <ul>
+        <li>Faktörleri çubuklarla göster; en etkili üçünü öne çıkar.</li>
+        <li>Skora <strong>girmeyen</strong> bilgileri de yaz (okul adı, yaş, askerlik, tıklama geçmişi) ve nedenini söyle.</li>
+        <li>Her özet cümlesinin özgeçmişteki kaynağını göster; model uydurursa işveren bunu fark edebilmeli.</li>
+        <li>Açıklama düzeyi B8'deki “kime, ne kadar açıklama” kararıyla aynı olmalı.</li>
+      </ul>
+    </details>
+
+    <label for="secici">Aday</label>
+    <select id="secici"></select>
+    <div id="icerik" style="margin-top:18px"></div>
+  </main>
+
+  <script src="ortak/veri.js"></script>
+  <script src="ortak/skor.js"></script>
+  <script src="ortak/depo.js"></script>
+  <script src="ortak/kabuk.js"></script>
+  <script>
+    const aday = adaySecici(document.getElementById("secici"));
+    const sonuc = skorHesapla(aday, VERI.ilan);
+
+    const faktorler = sonuc.faktorler
+      .map((f) => `<tr><td>${f.ad}</td><td>${Math.round(f.puan)} / ${f.enFazla}</td><td>${kacir(f.aciklama)}</td></tr>`)
+      .join("");
+    const ozet = aday.ozet
+      ? "<ol>" + aday.ozet.map((c) => `<li>${kacir(c)}</li>`).join("") + "</ol>"
+      : "<p>Bu aday için özet henüz üretilmedi.</p>";
+
+    document.getElementById("icerik").innerHTML = `
+      ${sonuc.belirsiz ? `<p class="uyari-kutu"><strong>Sistem bu skordan emin değil.</strong> Bilinmeyen: ${sonuc.eksikler.join(", ")}. Eksik bilgi puan düşürmedi; adaydan istenmeli.</p>` : ""}
+      <section class="kart">
+        <h2>Uygunluk skoru</h2>
+        <p class="sayi">${sonuc.skor} <small>/ 100</small></p>
+        <div class="tablo-kap"><table><thead><tr><th>Faktör</th><th>Puan</th><th>Açıklama</th></tr></thead><tbody>${faktorler}</tbody></table></div>
+      </section>
+      <section class="kart">
+        <h2>Yapay zeka özeti</h2>
+        ${ozet}
+        <p class="alt">Kaynak: ${kacir(aday.kaynak)}, ${tarihYaz(aday.guncelleme)}</p>
+      </section>
+      <a class="dugme" href="karar.html?aday=${encodeURIComponent(aday.id)}">Karar ver</a>`;
+  </script>
+</body>
+</html>
