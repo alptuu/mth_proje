@@ -11,29 +11,22 @@
     <h1>Karar</h1>
     <p class="alt">Skor bir öneridir. Kararı ve gerekçesini sen yazarsın.</p>
 
-    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
-    <details class="gorev" open>
-      <summary>E5 · Sahibi: Alptuğ · Yönetişim öğesi: 3 (insan onayı ve geçersiz kılma)</summary>
-      <ul>
-        <li>Kararı kimin verdiğini (rol) kayda ekle; B5'teki RACI ile aynı olmalı.</li>
-        <li>Kısa ya da anlamsız gerekçeyi engelle; adayın bu gerekçeyi görebileceğini işverene söyle.</li>
-        <li>Skora bakmadan onaylamayı zorlaştıran bir adım düşün (otomasyon yanlılığı).</li>
-      </ul>
-    </details>
-
     <label for="secici">Aday</label>
     <select id="secici"></select>
     <p id="skor" style="margin-top:14px"></p>
+    <div id="bekleyen"></div>
     <form class="kart" id="form">
+      <p id="rol" style="margin-top:0"></p>
       <fieldset>
         <legend>Kararın</legend>
         <label class="secim"><input type="radio" name="karar" value="gorusme" required> Görüşmeye çağır</label>
         <label class="secim"><input type="radio" name="karar" value="beklet"> Değerlendirmeyi sürdür</label>
         <label class="secim"><input type="radio" name="karar" value="olumsuz"> Olumsuz</label>
       </fieldset>
-      <label class="secim"><input type="checkbox" id="gecersiz"> Yapay zekanın skoruna katılmıyorum, geçersiz kılıyorum</label>
+      <label class="secim" id="gecersiz-satiri"><input type="checkbox" id="gecersiz"> Yapay zekanın skoruna katılmıyorum, geçersiz kılıyorum</label>
       <label for="gerekce">Gerekçe (zorunlu)</label>
-      <textarea id="gerekce" required></textarea>
+      <textarea id="gerekce" required aria-describedby="gerekce-not"></textarea>
+      <p class="alt" id="gerekce-not" style="margin:4px 0 0">En az 20 karakter. Aday bu gerekçeyi kendi ekranında aynen görür.</p>
       <button>Kararı kaydet</button>
     </form>
     <section class="kart"><h2>Karar geçmişi</h2><div id="gecmis"></div></section>
@@ -45,35 +38,70 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const aday = adaySecici(document.getElementById("secici"));
-    const skor = skorHesapla(aday, VERI.ilan).skor;
-    document.getElementById("skor").innerHTML =
-      `Skor: <strong>${skor}</strong>. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Neden bu skor?</a>`;
+    const ilan = adayinIlani(aday);
+    const sonuc = skorHesapla(aday, ilan);
+    let gizli = skorGizliMi(aday);
+    function skoruYaz() {
+      document.getElementById("gecersiz-satiri").hidden = gizli; // görülmeyen skor geçersiz kılınamaz
+      document.getElementById("skor").innerHTML = gizli
+        ? `İlan: ${kacir(ilan.baslik)}. <span class="etiket">İkinci bakış</span> Bu aday kurayla seçildi; skoru kararından sonra görünür. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Başvuru bilgileri</a>`
+        : skorYazisi;
+    }
+    const skorYazisi =
+      `İlan: ${kacir(ilan.baslik)}. Skor: <strong>${skorMetni(sonuc)}</strong>${sonuc.belirsiz ? " (bilinmiyor: " + kacir(sonuc.eksikler.join(", ")) + ")" : ""}. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Neden bu skor?</a>`;
+
+    const EN_AZ_GEREKCE = 20;
+
+    // Karara itiraz edildiyse yeni kararı, ilk kararı veren değil İnsan Denetimi Sorumlusu verir.
+    function kararRolu() {
+      return sonKarar(aday.id) && bekleyenItirazlar(aday.id).length ? "İnsan Denetimi Sorumlusu" : "İşveren yetkilisi";
+    }
+
+    function bekleyeniYaz() {
+      const bekleyen = bekleyenItirazlar(aday.id);
+      document.getElementById("bekleyen").innerHTML = bekleyen.length
+        ? `<div class="uyari-kutu"><strong>Adayın yanıt bekleyen talebi var.</strong>
+            <ul>${bekleyen.map((i) => `<li>${tarihYaz(i.tarih)}: ${kacir(i.metin)}</li>`).join("")}</ul>
+            Yeni kararın bu talebin yanıtı sayılır. Önceki kararlar silinmez.</div>`
+        : "";
+      document.getElementById("rol").innerHTML = `Bu karar <strong>${kararRolu()}</strong> rolüyle kaydedilir.`;
+    }
 
     function gecmisiYaz() {
       const kararlar = depoOku().kararlar.filter((k) => k.adayId === aday.id);
       document.getElementById("gecmis").innerHTML = kararlar.length
-        ? "<ul>" + kararlar.map((k) => `<li><strong>${KARAR_ADLARI[k.karar]}</strong>${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}, ${tarihYaz(k.tarih)}: ${kacir(k.gerekce)}</li>`).join("") + "</ul>"
+        ? "<ul>" + kararlar.map((k) => `<li><strong>${KARAR_ADLARI[k.karar]}</strong>, ${kacir(k.rol || "İşveren yetkilisi")}${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}${k.ikinciBakis ? " (skor görülmeden)" : ""}, ${tarihYaz(k.tarih)}: ${kacir(k.gerekce)}</li>`).join("") + "</ul>"
         : "<p>Bu aday için henüz karar verilmedi.</p>";
     }
 
+    const gerekce = document.getElementById("gerekce");
+    gerekce.oninput = () => gerekce.setCustomValidity("");
+
     document.getElementById("form").onsubmit = (olay) => {
       olay.preventDefault();
-      const gerekce = document.getElementById("gerekce");
-      if (!gerekce.value.trim()) {
-        gerekce.value = "";
+      if (gerekce.value.trim().length < EN_AZ_GEREKCE) {
+        gerekce.setCustomValidity(`Gerekçe en az ${EN_AZ_GEREKCE} karakter olmalı.`);
         gerekce.reportValidity();
         return;
       }
       depoEkle("kararlar", {
         adayId: aday.id,
-        skor, // karar anındaki skor kayda geçer; sonradan hesaplanırsa farklı çıkabilir
+        rol: kararRolu(),
+        ikinciBakis: gizli, // karar skor görülmeden verildi
+        skor: sonuc.skor, // karar anındaki skor kayda geçer; sonradan hesaplanırsa farklı çıkabilir
+        skorMetni: skorMetni(sonuc), // ekranda yazan hâli
         karar: document.querySelector("[name=karar]:checked").value,
         gecersizKildi: document.getElementById("gecersiz").checked,
         gerekce: gerekce.value.trim(),
       });
       olay.target.reset();
+      gizli = skorGizliMi(aday);
+      skoruYaz();
+      bekleyeniYaz();
       gecmisiYaz();
     };
+    skoruYaz();
+    bekleyeniYaz();
     gecmisiYaz();
   </script>
 </body>

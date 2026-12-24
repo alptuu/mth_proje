@@ -15,6 +15,25 @@
     .olcut { background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 8px; padding: 10px 13px; margin-bottom: 12px; font-size: .92rem; }
     .olcut strong { color: var(--ana); }
     .kaynak { font-size: .85rem; color: var(--soluk); margin-top: 10px; }
+    .durum-cumlesi { font-size: 1.15rem; font-weight: 600; background: var(--kagit); border-left: 6px solid var(--ana); border-radius: 8px; padding: 14px 18px; margin: 0 0 18px; }
+    .bedel { border: 2px solid var(--ana); }
+    .bedel h2 { font-size: 1.5rem; color: var(--ana); }
+    .noktalar { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 6px; max-width: 520px; }
+    .noktalar i { width: 20px; height: 20px; border-radius: 50%; background: var(--ana); transition: opacity .3s; }
+    .noktalar.olcut-acik i.giden { background: none; border: 2px dashed var(--soluk); opacity: .55; }
+    details.kart > summary { cursor: pointer; }
+    details.kart > summary h2 { display: inline; }
+    details.kart[open] > summary { margin-bottom: 12px; }
+    .iki-grafik { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .iki-grafik .kart { margin: 0; }
+    .cubuk-satir { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; font-size: .92rem; font-variant-numeric: tabular-nums; }
+    .cubuk-alan { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--soluk); }
+    .cubuk { height: 18px; background: var(--ana); border-radius: 0 4px 4px 0; }
+    .yigin-satir { margin-bottom: 14px; font-size: .92rem; }
+    .yigin { display: flex; gap: 2px; height: 14px; margin: 4px 0; }
+    .yigin span { border-radius: 3px; min-width: 4px; }
+    .gosterge { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .88rem; margin-bottom: 14px; }
+    .gosterge i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; }
     table { border-collapse: collapse; width: 100%; font-size: .94rem; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--cizgi); vertical-align: top; }
     th { font-size: .86rem; color: var(--soluk); font-weight: 600; }
@@ -23,18 +42,45 @@
 <body data-ekran="E7">
   <main>
     <h1>İzleme paneli</h1>
-    <p class="alt">Kararlar, itirazlar, veri kalitesi ve adillik göstergeleri. Bu panel kişi değil, oran gösterir.</p>
+    <p class="alt">Kararlar, itirazlar, veri kalitesi ve adillik göstergeleri. Adillik bölümü kişi değil, oran gösterir.</p>
 
+    <label for="ilan">İlan</label>
+    <select id="ilan" style="margin-bottom:18px"></select>
+
+    <p class="durum-cumlesi" id="durum-cumlesi"></p>
     <div class="izgara" id="kartlar" style="margin-bottom:18px"></div>
 
-    <section class="kart">
-      <h2>Adillik</h2>
+    <div class="iki-grafik">
+      <section class="kart"><h2>Skor dağılımı</h2>
+        <p class="aciklama">Seçili ilandaki aday sayısı. Bilgisi eksik adayda sıralamadaki skor kullanılır.</p>
+        <div id="skor-dagilimi"></div></section>
+      <section class="kart"><h2>İlanlara göre karar durumu</h2>
+        <div class="gosterge" id="karar-gosterge"></div>
+        <div id="karar-durumu"></div></section>
+    </div>
+
+    <section class="kart bedel" id="bedel" hidden></section>
+
+    <section class="kart"><h2>İkinci bakış</h2><div id="ikinci-bakis"></div></section>
+
+    <section class="kart" id="agirlik" hidden>
+      <h2>Ağırlıkları biz seçtik, peki farklı seçseydik?</h2>
+      <p>60/25/15 bir varsayım. Değiştir ve kimin etkilendiğini gör. Bu yalnızca bir denemedir, gerçek sıralamayı değiştirmez.</p>
+      <div id="agirlik-dugmeleri" style="display:flex;flex-wrap:wrap;gap:0 8px"></div>
+      <div id="agirlik-sonuc" role="status" style="margin-top:14px"></div>
+      <p class="kaynak">Düğmelerdeki sıra: beceri / deneyim / dil. Ağırlık seçmek teknik bir ayar değil, yönetişim kararıdır; değişiklik Risk ve Uyum onayına tabidir (B7).</p>
+    </section>
+
+    <details class="kart" id="b-adillik">
+      <summary><h2>Adillik</h2></summary>
       <p class="aciklama">
         İki metriği birlikte izliyoruz: <strong>ayrımcı etki oranı</strong> sonucu, <strong>eşit fırsat farkı</strong> fırsatı ölçer.
         Veriler skor motorunun okuyamadığı, erişimi kısıtlı denetim tablosundan gelir (B6, B7).
         <strong>Grup büyüklüğü 20'nin altındaysa oran gösterilmez:</strong> küçük grupta tek bir adayın yer değiştirmesi oranı uçurur ve toplu sayı bile kişiyi ele verebilir.
       </p>
 
+      <p class="olcut" id="adillik-yok" hidden></p>
+      <div id="adillik-olcum">
       <div class="olcut">
         <strong>Ayrımcı etki oranı</strong> = grubun ilk 50 listesine girme oranı ÷ en yüksek orana sahip grubunki. Eşik <strong>≥ 0,80</strong> (dört beşte bir kuralı). Altına düşerse <em>inceleme başlar</em>.<br>
         <strong>Eşit fırsat farkı</strong> = kurulun uygun bulduğu adaylar içinde ilk listeye girenlerin oranı; gruplar arası en büyük fark. Eşik <strong>≤ 0,10</strong>. Aşılırsa <em>yapay zeka sıralaması durdurulur</em>.
@@ -48,26 +94,34 @@
 
       <div id="adillik-uyari" style="margin-top:14px"></div>
       <p class="kaynak">Kaynak: denetim tablosu (<code>VERI.denetim</code>), sentetik. “Uygun” sütunu bağımsız değerlendirme kurulunun kararıdır, modelin çıktısı değildir.</p>
-    </section>
+      </div>
+    </details>
 
-    <section class="kart">
-      <h2>Veri kalitesi</h2>
+    <details class="kart" id="b-kalite">
+      <summary><h2>Veri kalitesi</h2></summary>
       <p class="aciklama">Eşikler ve sorumlu roller Bölüm 3'ten gelir; değerler bu sayfada güncel veriden hesaplanır.</p>
       <div class="tablo-kap"><table id="kalite"></table></div>
-    </section>
+    </details>
 
-    <section class="kart">
-      <h2>Kayma (drift)</h2>
+    <details class="kart" id="b-kayma">
+      <summary><h2>Kayma (drift)</h2></summary>
+      <p class="olcut" id="kayma-yok" hidden>Kayma yalnızca Veri Analisti ilanında ölçülür, çünkü referans dağılım o ilana aittir.</p>
+      <div id="kayma-olcum">
       <p class="aciklama">
         Girdi dağılımının eğitim/tasarım anındaki dağılımdan uzaklaşmasını PSI ile izliyoruz. Eşik <strong>PSI &gt; 0,20</strong> (B8).
         Aşağıdaki referans dağılım <strong>örnek veridir</strong>: prototipte geçmiş bir dönem bulunmadığı için ilk sürümün tasarım varsayımı referans alınmıştır.
       </p>
       <div class="tablo-kap"><table id="kayma"></table></div>
       <p class="kaynak" id="psi-sonuc"></p>
-    </section>
+      </div>
+    </details>
 
-    <section class="kart"><h2>Son kararlar</h2><div id="kararlar"></div></section>
-    <section class="kart"><h2>Gelen itirazlar</h2><div id="itirazlar"></div></section>
+    <details class="kart" id="b-kayit">
+      <summary><h2>Kararlar ve itirazlar</h2></summary>
+      <p id="gecersiz"></p>
+      <h3>Son kararlar</h3><div id="kararlar"></div>
+      <h3>Gelen itirazlar</h3><div id="itirazlar"></div>
+    </details>
   </main>
 
   <script src="ortak/veri.js"></script>
@@ -78,9 +132,15 @@
     const EN_KUCUK_GRUP = 20; // Bu sayıdan küçük gruplarda oran gösterilmez (B6, B7)
     const ESIK = { ayrimciEtki: 0.8, esitFirsatFarki: 0.1, psi: 0.2 };
 
-    const { kararlar, itirazlar } = depoOku();
-    const adaylar = tumAdaylar();
-    const sirali = sirala(adaylar, VERI.ilan);
+    const EN_AZ_BASVURU = 30; // Bundan az başvurulu ilanda adillik ölçülmez (B8)
+
+    // Bütün ölçümler seçili ilan içindir. İlanlar birleştirilmez: küçük ilanda herkes ilk 50'ye girdiği için oran yapay olarak iyileşir.
+    const ilan = ilanSecici(document.getElementById("ilan"));
+    const adaylar = ilanAdaylari(ilan.id);
+    const buIlanda = (kayit) => adaylar.some((a) => a.id === kayit.adayId);
+    const kararlar = depoOku().kararlar.filter(buIlanda);
+    const itirazlar = depoOku().itirazlar.filter(buIlanda);
+    const sirali = sirala(adaylar, ilan);
     const ilkListe = new Set(sirali.slice(0, ILK_LISTE).map((s) => s.aday.id));
 
     // Denetim tablosu yalnızca hazır sentetik adaylar için var; E2'den gelen yeni başvurular "Beyan yok".
@@ -89,33 +149,57 @@
     const oran2 = (x) => x.toFixed(2).replace(".", ",");
 
     // --- Üst kartlar -------------------------------------------------------
-    const eksikli = adaylar.filter((a) => skorHesapla(a, VERI.ilan).belirsiz).length;
-    const gecersiz = kararlar.filter((k) => k.gecersizKildi).length;
+    const eksikli = adaylar.filter((a) => skorHesapla(a, ilan).belirsiz).length;
+    const bekleyenItiraz = itirazlar.filter((i) => !itirazYaniti(i)).length;
 
-    const kartlar = [
+    document.getElementById("kartlar").innerHTML = [
       ["Toplam başvuru", adaylar.length],
       ["Bilgisi eksik başvuru", yuzde(eksikli / adaylar.length)],
       ["İnsan kararı", kararlar.length],
-      ["Geçersiz kılınan skor", gecersiz],
-      ["Gelen itiraz", itirazlar.length],
-    ];
-    document.getElementById("kartlar").innerHTML = kartlar
+      ["Yanıt bekleyen itiraz", bekleyenItiraz],
+    ]
       .map(([ad, deger]) => `<div class="kart"><div class="sayi">${deger}</div>${ad}</div>`)
+      .join("");
+
+    // --- Grafikler ---------------------------------------------------------
+    const ARALIKLAR = [[0, 19], [20, 39], [40, 59], [60, 79], [80, 100]];
+    const sayimlar = ARALIKLAR.map(([alt, ust]) => sirali.filter((s) => s.sonuc.skor >= alt && s.sonuc.skor <= ust).length);
+    const enCok = Math.max(...sayimlar);
+    document.getElementById("skor-dagilimi").innerHTML = ARALIKLAR
+      .map(([alt, ust], i) => `<div class="cubuk-satir" title="${alt}–${ust} puan: ${sayimlar[i]} aday"><span>${alt}–${ust}</span>
+        <div class="cubuk-alan"><div class="cubuk" style="width:${(85 * sayimlar[i]) / enCok}%"></div>${sayimlar[i]}</div></div>`)
+      .join("");
+
+    const KARAR_RENKLERI = { gorusme: "#257de0", beklet: "#f2a600", olumsuz: "#ec4647", yok: "#c5cad3" };
+    const durumAdi = (d) => KARAR_ADLARI[d] || "Karar bekliyor";
+    document.getElementById("karar-gosterge").innerHTML = Object.entries(KARAR_RENKLERI)
+      .map(([d, renk]) => `<span><i style="background:${renk}"></i>${durumAdi(d)}</span>`)
+      .join("");
+    document.getElementById("karar-durumu").innerHTML = VERI.ilanlar
+      .map((i) => {
+        const durumlar = ilanAdaylari(i.id).map((a) => sonKarar(a.id)?.karar || "yok");
+        const parcalar = Object.keys(KARAR_RENKLERI)
+          .map((d) => ({ d, n: durumlar.filter((x) => x === d).length }))
+          .filter((p) => p.n);
+        return `<div class="yigin-satir"><strong>${kacir(i.baslik)}</strong>, ${durumlar.length} başvuru
+          <div class="yigin" aria-hidden="true">${parcalar.map((p) => `<span style="flex:${p.n};background:${KARAR_RENKLERI[p.d]}" title="${durumAdi(p.d)}: ${p.n}"></span>`).join("")}</div>
+          ${parcalar.map((p) => `${durumAdi(p.d)}: ${p.n}`).join(" · ")}</div>`;
+      })
       .join("");
 
     // --- Adillik -----------------------------------------------------------
     // Bir eksene (cinsiyet ya da yaş grubu) göre grupları çıkarır ve iki oranı hesaplar.
-    function adillikHesapla(eksen) {
+    function adillikHesapla(eksen, liste = ilkListe) {
       const gruplar = {};
       adaylar.forEach((a) => {
         const ad = denetim(a.id)[eksen];
         gruplar[ad] ??= { ad, kisi: 0, listede: 0, uygun: 0, uygunListede: 0 };
         const g = gruplar[ad];
         g.kisi++;
-        if (ilkListe.has(a.id)) g.listede++;
+        if (liste.has(a.id)) g.listede++;
         if (denetim(a.id).kurulUygun === true) {
           g.uygun++;
-          if (ilkListe.has(a.id)) g.uygunListede++;
+          if (liste.has(a.id)) g.uygunListede++;
         }
       });
 
@@ -129,16 +213,18 @@
       // Karşılaştırma yalnızca yeterli büyüklükteki gruplar arasında yapılır.
       const olculen = satirlar.filter((g) => g.yeterli);
       const enYuksek = Math.max(...olculen.map((g) => g.listeOrani), 0);
-      olculen.forEach((g) => (g.ayrimciEtki = enYuksek ? g.listeOrani / enYuksek : null));
+      // Tek grup kalırsa oran kendisiyle karşılaştırma olur ve hep 1,00 çıkar; bu yüzden hesaplanmaz.
+      const karsilastirilir = olculen.length > 1 && enYuksek > 0;
+      olculen.forEach((g) => (g.ayrimciEtki = karsilastirilir ? g.listeOrani / enYuksek : null));
 
       const yakalamalar = olculen.map((g) => g.yakalama).filter((y) => y !== null);
       const firsatFarki = yakalamalar.length > 1 ? Math.max(...yakalamalar) - Math.min(...yakalamalar) : null;
 
-      return { satirlar, olculen, firsatFarki };
+      return { satirlar, olculen, karsilastirilir, firsatFarki };
     }
 
     function adillikYaz(tabloId, eksen, baslik) {
-      const { satirlar, olculen, firsatFarki } = adillikHesapla(eksen);
+      const { satirlar, olculen, karsilastirilir, firsatFarki } = adillikHesapla(eksen);
       const basliklar = `<tr><th>${baslik}</th><th>Kişi</th><th>İlk 50'de</th><th>Liste oranı</th><th>Ayrımcı etki</th><th>Kurul uygun buldu</th><th>Yakalama oranı</th></tr>`;
 
       const govde = satirlar
@@ -146,13 +232,13 @@
           if (!g.yeterli) {
             return `<tr><td>${kacir(g.ad)}</td><td>${g.kisi}</td><td colspan="5" class="durum yok">Grup ${EN_KUCUK_GRUP} kişiden küçük: oran gösterilmiyor.</td></tr>`;
           }
-          const dusuk = g.ayrimciEtki < ESIK.ayrimciEtki;
+          const dusuk = karsilastirilir && g.ayrimciEtki < ESIK.ayrimciEtki;
           return `<tr>
             <td>${kacir(g.ad)}</td>
             <td>${g.kisi}</td>
             <td>${g.listede}</td>
             <td>${yuzde(g.listeOrani)}</td>
-            <td class="durum ${dusuk ? "kotu" : "iyi"}">${oran2(g.ayrimciEtki)}${dusuk ? " ⚠" : ""}</td>
+            <td class="durum ${!karsilastirilir ? "yok" : dusuk ? "kotu" : "iyi"}">${karsilastirilir ? oran2(g.ayrimciEtki) : "Karşılaştırılamaz"}${dusuk ? " ⚠" : ""}</td>
             <td>${g.uygun}</td>
             <td>${g.yakalama === null ? "—" : yuzde(g.yakalama)}</td>
           </tr>`;
@@ -160,15 +246,33 @@
         .join("");
 
       document.getElementById(tabloId).innerHTML = basliklar + govde;
-      return { olculen, firsatFarki };
+      return { olculen, karsilastirilir, firsatFarki };
     }
 
     const cinsiyet = adillikYaz("adillik-cinsiyet", "cinsiyet", "Cinsiyet");
     const yas = adillikYaz("adillik-yas", "yasGrubu", "Yaş grubu");
 
+    if (adaylar.length < EN_AZ_BASVURU) {
+      document.getElementById("adillik-olcum").innerHTML = '<div id="adillik-uyari" hidden></div>';
+      document.getElementById("adillik-yok").textContent = `${adaylar.length} başvuru var. Ölçüm için en az ${EN_AZ_BASVURU} gerekir (Bölüm 8).`;
+      document.getElementById("adillik-yok").hidden = false;
+    }
+
     // Eşik aşıldıysa ne olacağını ve kimin yapacağını yazar.
     const uyarilar = [];
+    const sonuclar = [];
+    const adillikOzeti = [];
     [["Cinsiyet", cinsiyet], ["Yaş grubu", yas]].forEach(([ad, sonuc]) => {
+      const eksenAdi = ad === "Cinsiyet" ? "cinsiyette" : "yaş grubunda";
+      if (!sonuc.karsilastirilir) {
+        adillikOzeti.push(`${eksenAdi} adillik ölçülemedi`);
+        sonuclar.push(`<strong>${ad}:</strong> Ölçüm yapılamadı. Karşılaştırma için en az ${EN_KUCUK_GRUP} kişilik iki grup gerekir. Bu, sorun olmadığı anlamına gelmez.`);
+        return;
+      }
+      const enDusukEtki = Math.min(...sonuc.olculen.map((g) => g.ayrimciEtki));
+      const asildi = enDusukEtki < ESIK.ayrimciEtki || (sonuc.firsatFarki ?? 0) > ESIK.esitFirsatFarki;
+      adillikOzeti.push(`${eksenAdi} adillik eşiği ${asildi ? "aşıldı" : "aşılmadı"}`);
+      sonuclar.push(`<strong>${ad}:</strong> ${asildi ? "Eşik aşıldı" : "Eşik aşılmadı"}. En düşük ayrımcı etki oranı ${oran2(enDusukEtki)} (eşik ≥ 0,80), eşit fırsat farkı ${sonuc.firsatFarki === null ? "hesaplanamadı" : oran2(sonuc.firsatFarki) + " (eşik ≤ 0,10)"}.`);
       sonuc.olculen
         .filter((g) => g.ayrimciEtki < ESIK.ayrimciEtki)
         .forEach((g) =>
@@ -187,24 +291,92 @@
       }
     });
 
-    document.getElementById("adillik-uyari").innerHTML = uyarilar.length
-      ? uyarilar.map((u) => `<p class="uyari-kutu">${u}</p>`).join("")
-      : `<p class="olcut">Ölçülen gruplarda eşik aşılmadı. Ölçüm ilk üç ay haftalık, sonra aylık tekrarlanır (B8).</p>`;
+    document.getElementById("adillik-uyari").innerHTML =
+      uyarilar.map((u) => `<p class="uyari-kutu">${u}</p>`).join("") +
+      `<div class="olcut">${sonuclar.join("<br>")}<br>Ölçüm ilk üç ay haftalık, sonra aylık tekrarlanır (B8).</div>`;
+
+    // --- Bir kelimenin bedeli ----------------------------------------------
+    // Yaş ifadesi ölçüt olsaydı kaç uygun aday görülmeyecekti? Yaş bilgisi kısıtlı tablodan geldiği için yalnızca bu ekranda durur.
+    const yasIfadesi = ilanIfadeleri(ilan).find((r) => r.yasSiniri);
+    if (yasIfadesi) {
+      const bedel = document.getElementById("bedel");
+      const disarida = adaylar.filter((a) => parseInt(denetim(a.id).yasGrubu) >= yasIfadesi.yasSiniri);
+      const uygunlar = adaylar.filter((a) => denetim(a.id).kurulUygun === true);
+      const kayip = uygunlar.filter((a) => disarida.includes(a)).length;
+      bedel.hidden = false;
+      if (disarida.length < EN_KUCUK_GRUP) {
+        bedel.innerHTML = `<h2>Bir kelimenin bedeli</h2><p style="margin:0">“${kacir(yasIfadesi.ara)}” ifadesi ilandan çıkarıldı. Etkisi burada gösterilmiyor, çünkü ${EN_KUCUK_GRUP} kişiden küçük gruplarda yaşa göre sayı vermiyoruz.</p>`;
+      } else {
+        const ad = yasIfadesi.ara[0].toLocaleUpperCase("tr-TR") + yasIfadesi.ara.slice(1);
+        bedel.innerHTML = `
+          <h2>“${kacir(ad)}” kelimesi ${kayip} uygun adaya mal olurdu</h2>
+          <p>İlandaki “${kacir(yasIfadesi.ara)}” ifadesi ölçüt olsaydı ${yasIfadesi.yasSiniri} yaş ve üstü ${disarida.length} aday hiç görülmeyecekti. Bağımsız kurul bu kişilerin ${kayip} tanesini işe uygun bulmuştu.</p>
+          <div class="noktalar" id="noktalar" aria-hidden="true">${uygunlar.map((_, i) => `<i class="${i >= uygunlar.length - kayip ? "giden" : ""}"></i>`).join("")}</div>
+          <p id="nokta-yazi" role="status"></p>
+          <button id="olcut-dugme" aria-pressed="false">İfade ölçüt olsaydı</button>
+          <p class="kaynak">Her nokta, kurulun uygun bulduğu bir adaydır. “${kacir(ad)}” ifadesini ${yasIfadesi.yasSiniri} yaş altı olarak varsaydık; veri sentetiktir.</p>`;
+        const dugme = document.getElementById("olcut-dugme");
+        const yaz = (acik) => {
+          document.getElementById("noktalar").classList.toggle("olcut-acik", acik);
+          dugme.setAttribute("aria-pressed", acik);
+          dugme.textContent = acik ? "Bugünkü hâle dön" : "İfade ölçüt olsaydı";
+          document.getElementById("nokta-yazi").textContent = acik
+            ? `${uygunlar.length} uygun adaydan ${uygunlar.length - kayip} tanesi kalırdı, ${kayip} tanesi görülmezdi.`
+            : `Kurulun uygun bulduğu ${uygunlar.length} adayın hepsi değerlendirmede.`;
+        };
+        dugme.onclick = () => yaz(dugme.getAttribute("aria-pressed") !== "true");
+        yaz(false);
+      }
+    }
+
+    // --- İkinci bakış ------------------------------------------------------
+    const kura = ikinciBakisAdaylari(adaylar, ilan);
+    const incelenen = kura.filter((a) => sonKarar(a.id)).length;
+    const cagrilan = kura.filter((a) => sonKarar(a.id)?.karar === "gorusme").length;
+    document.getElementById("ikinci-bakis").innerHTML = kura.length
+      ? `<p>İlk 50'nin dışından kurayla seçilen <strong>${kura.length}</strong> adaydan <strong>${incelenen}</strong> tanesi incelendi, <strong>${cagrilan}</strong> tanesi görüşmeye çağrıldı.</p>
+         ${cagrilan ? '<p class="uyari-kutu">Sıralama, görüşmeye değer bir adayı geride bırakmış. Sıralama kuralı gözden geçirilmeli.</p>' : ""}
+         <p class="kaynak">İK bu adayları skorlarını görmeden değerlendirir. Kura her uygun adayı yakalamaz; amaç garanti değil, düzenli kontroldür (B7, geri besleme döngüsü).</p>`
+      : "<p>Bu ilanda ilk 50'nin dışında aday yok, bu yüzden kura çekilmez.</p>";
+
+    // --- Ağırlık denemesi --------------------------------------------------
+    if (sirali.length > ILK_LISTE) {
+      const DENEMELER = [[60, 25, 15], [50, 35, 15], [50, 25, 25], [70, 25, 5]];
+      const dene = (i) => {
+        const [beceri, deneyim, dil] = DENEMELER[i];
+        const yeni = sirala(adaylar, ilan, { beceri, deneyim, dil }).map((s) => s.aday.id);
+        const eski = sirali.map((s) => s.aday.id);
+        const degisen = (n) => yeni.slice(0, n).filter((id) => !eski.slice(0, n).includes(id)).length;
+        const { olculen, karsilastirilir } = adillikHesapla("cinsiyet", new Set(yeni.slice(0, ILK_LISTE)));
+        document.getElementById("agirlik-dugmeleri").innerHTML = DENEMELER
+          .map((d, j) => `<button class="${i === j ? "" : "ikincil"}" aria-pressed="${i === j}" data-no="${j}">${d.join("/")}${j ? "" : " (bizimki)"}</button>`)
+          .join("");
+        document.getElementById("agirlik-sonuc").innerHTML = `İlk 10'da değişen aday: <strong>${degisen(10)}</strong><br>
+          İlk 50'de değişen aday: <strong>${degisen(ILK_LISTE)}</strong><br>
+          Cinsiyette en düşük ayrımcı etki oranı: <strong>${karsilastirilir ? oran2(Math.min(...olculen.map((g) => g.ayrimciEtki))) : "ölçülemedi"}</strong> (bizim ağırlığımızla ${cinsiyet.karsilastirilir ? oran2(Math.min(...cinsiyet.olculen.map((g) => g.ayrimciEtki))) : "ölçülemedi"})`;
+      };
+      document.getElementById("agirlik").hidden = false;
+      document.getElementById("agirlik-dugmeleri").onclick = (olay) => {
+        const no = olay.target.dataset.no;
+        if (no === undefined) return;
+        dene(Number(no));
+        document.querySelector(`#agirlik-dugmeleri [data-no="${no}"]`).focus();
+      };
+      dene(0);
+    }
 
     // --- Veri kalitesi -----------------------------------------------------
-    const bugun = new Date("2026-12-24"); // Prototipte sabit: sentetik tarihlerle tutarlı kalsın diye.
-    const gunFarki = (iso) => (bugun - new Date(iso)) / 86400000;
-
-    const eskiOzgecmis = adaylar.filter((a) => gunFarki(a.guncelleme) > VERI.esikler.tazelikGun).length;
+    const eskiOzgecmis = adaylar.filter(eskiMi).length;
     const okulEslesen = adaylar.filter((a) => a.okul).length;
 
     // Eksikliğin gruplara dağılımı: en yüksek ve en düşük eksik alan oranı arasındaki fark (cinsiyet).
     const cinsiyetler = ["K", "E"];
     const eksikOranlari = cinsiyetler.map((c) => {
       const grup = adaylar.filter((a) => denetim(a.id).cinsiyet === c);
-      return grup.length ? grup.filter((a) => skorHesapla(a, VERI.ilan).belirsiz).length / grup.length : 0;
+      return grup.length ? grup.filter((a) => skorHesapla(a, ilan).belirsiz).length / grup.length : 0;
     });
     const eksikFarki = Math.max(...eksikOranlari) - Math.min(...eksikOranlari);
+    const gruplarYeterli = cinsiyetler.every((c) => adaylar.filter((a) => denetim(a.id).cinsiyet === c).length >= EN_KUCUK_GRUP);
 
     const kaliteSatirlari = [
       {
@@ -217,7 +389,8 @@
       },
       {
         ad: "Eksikliğin gruplara dağılımı",
-        deger: `${Math.round(100 * eksikFarki)} puan`,
+        deger: gruplarYeterli ? `${Math.round(100 * eksikFarki)} puan` : null,
+        yok: `Gruplar ${EN_KUCUK_GRUP} kişiden küçük, ölçülmüyor`,
         gecti: eksikFarki <= 0.1,
         esik: "≤ 10 puan",
         eylem: "Neden araştırılır (dosya türü, şablon). Sonuç adillik ölçümüyle birlikte değerlendirilir.",
@@ -242,6 +415,7 @@
       {
         ad: "Maskeleme başarısı",
         deger: null, // Prototipte gerçek bir maskeleme bileşeni yok.
+        yok: "Prototipte ölçülmüyor",
         esik: "≥ %99,5",
         eylem: "Bulut API'sine gönderim durur; özet üretilmez, skor etkilenmez.",
         rol: "Risk ve Uyum Sorumlusu",
@@ -257,13 +431,23 @@
             <td>${m.deger ?? "—"}</td>
             <td>${m.esik}</td>
             <td class="durum ${m.deger === null ? "yok" : m.gecti ? "iyi" : "kotu"}">${
-              m.deger === null ? "Prototipte ölçülmüyor" : m.gecti ? "Eşikte" : "Aşıldı ⚠"
+              m.deger === null ? m.yok : m.gecti ? "Eşikte" : "Aşıldı ⚠"
             }</td>
             <td>${m.eylem}</td>
             <td class="rol-not">${m.rol}</td>
           </tr>`
         )
         .join("");
+
+    // --- Durum cümlesi ve açık gelen bölümler -------------------------------
+    const adillikOlculur = adaylar.length >= EN_AZ_BASVURU;
+    const asilanKalite = kaliteSatirlari.filter((m) => m.deger !== null && !m.gecti).length;
+    const SAYI_ADI = ["hiçbir", "bir", "iki", "üç", "dört", "beş"];
+    document.getElementById("durum-cumlesi").textContent =
+      `${ilan.baslik} ilanında ${adillikOlculur ? adillikOzeti.join(", ") : "başvuru az olduğu için adillik ölçülmedi"}; ` +
+      `${SAYI_ADI[asilanKalite]} veri kalitesi eşiği ${asilanKalite ? "aşıldı" : "aşılmadı"}.`;
+    document.getElementById("b-adillik").open = adillikOlculur && uyarilar.length > 0;
+    document.getElementById("b-kalite").open = asilanKalite > 0;
 
     // --- Kayma (PSI) -------------------------------------------------------
     // PSI = Σ (bugün − referans) × ln(bugün / referans). Referans: ilk sürümün tasarım varsayımı (örnek veri).
@@ -288,6 +472,7 @@
       "<tr><th>Kova</th><th>Referans dağılım (örnek)</th><th>Bugünkü dağılım</th><th>PSI katkısı</th></tr>" + kaymaSatirlari.join("");
 
     const psiAsti = psi > ESIK.psi;
+    document.getElementById("b-kayma").open = psiAsti && ilan.id === "ILN-01";
     document.getElementById("psi-sonuc").innerHTML = `
       <span class="durum ${psiAsti ? "kotu" : "iyi"}">PSI = ${psi.toFixed(3).replace(".", ",")}</span>
       (eşik ${oran2(ESIK.psi)}). ${
@@ -296,18 +481,24 @@
           : "Eşik aşılmadı; haftalık izlemeye devam edilir."
       }`;
 
+    if (ilan.id !== "ILN-01") {
+      document.getElementById("kayma-olcum").remove();
+      document.getElementById("kayma-yok").hidden = false;
+    }
+
     // --- Kararlar ve itirazlar --------------------------------------------
     const listele = (kayitlar, yaz, bos) =>
       kayitlar.length ? "<ul>" + [...kayitlar].reverse().map((k) => `<li>${yaz(k)}</li>`).join("") + "</ul>" : `<p>${bos}</p>`;
 
+    document.getElementById("gecersiz").textContent = `Geçersiz kılınan skor: ${kararlar.filter((k) => k.gecersizKildi).length} / ${kararlar.length} karar.`;
     document.getElementById("kararlar").innerHTML = listele(
       kararlar,
-      (k) => `<strong>${kacir(k.adayId)}</strong>, skor ${k.skor}: ${KARAR_ADLARI[k.karar]}${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}. ${kacir(k.gerekce)}`,
+      (k) => `<strong>${kacir(k.adayId)}</strong>, skor ${kacir(k.skorMetni ?? k.skor)}: ${KARAR_ADLARI[k.karar]}${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}. ${kacir(k.gerekce)}`,
       "Henüz karar yok."
     );
     document.getElementById("itirazlar").innerHTML = listele(
       itirazlar,
-      (i) => `<strong>${kacir(i.adayId)}</strong>, ${tarihYaz(i.tarih)}: ${kacir(i.metin)}`,
+      (i) => `<strong>${kacir(i.adayId)}</strong>, ${tarihYaz(i.tarih)} (${itirazYaniti(i) ? "yanıtlandı" : "yanıt bekliyor"}): ${kacir(i.metin)}`,
       "Henüz itiraz yok."
     );
   </script>

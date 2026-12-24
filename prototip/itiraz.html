@@ -93,7 +93,7 @@
       </div>
 
       <label for="metin" id="metin-etiket">Neyin yeniden incelenmesini istiyorsun?</label>
-      <textarea id="metin" required placeholder="Örneğin: Özgeçmişimde 4 yıllık veri analizi deneyimim var ancak sistemde eksik görünüyor; başvurumun yeniden incelenmesini istiyorum."></textarea>
+      <textarea id="metin" required></textarea>
       <p class="form-not">KVKK Madde 11 kapsamında, otomatik analiz sonucu oluşan durumlara itiraz etme ve eksik ya da yanlış bilgilerinin düzeltilmesini isteme hakkına sahipsin.</p>
 
       <button type="submit" id="gonder-btn">İtirazı gönder</button>
@@ -112,7 +112,7 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const aday = adaySecici(document.getElementById("secici"));
-    const ilan = VERI.ilan;
+    const ilan = adayinIlani(aday);
     const sonuc = skorHesapla(aday, ilan);
     const karar = sonKarar(aday.id);
 
@@ -128,7 +128,7 @@
 
       durumHtml = `
         <p class="sayi">${kacir(KARAR_ADLARI[karar.karar])}</p>
-        <p>Bu kararı <strong>${tarihYaz(karar.tarih)}</strong> tarihinde bir insan (işveren yetkilisi) verdi. İşverenin paylaştığı gerekçe: <em>“${kacir(karar.gerekce)}”</em></p>
+        <p>Bu kararı <strong>${tarihYaz(karar.tarih)}</strong> tarihinde bir insan (${kacir(karar.rol || "İşveren yetkilisi")}) verdi. Gerekçesi: <em>“${kacir(karar.gerekce)}”</em></p>
         <p>${eylemMetni}</p>`;
     } else {
       durumHtml = `
@@ -194,8 +194,8 @@
         ? "Doğru bilgin nedir? Kısaca açıkla"
         : "Neyin yeniden incelenmesini istiyorsun?";
       metinAlani.placeholder = duzeltmeMi
-        ? "Örneğin: Deneyim sürem 5 yıl ve ileri düzey İngilizce biliyorum; kaydımın buna göre güncellenmesini istiyorum."
-        : "Örneğin: İlandaki SQL ve Python becerilerine sahibim; başvurumun bir uzman tarafından yeniden incelenmesini istiyorum.";
+        ? `Örneğin: Deneyim sürem 5 yıl ve ileri düzey ${ilan.dil} biliyorum; kaydımın buna göre güncellenmesini istiyorum.`
+        : `Örneğin: İlandaki ${ilan.beceriler[0]} ve ${ilan.beceriler[1]} becerilerine sahibim; başvurumun bir uzman tarafından yeniden incelenmesini istiyorum.`;
       gonderBtn.textContent = duzeltmeMi ? "Düzeltme talebini gönder" : "İtirazı gönder";
     }
 
@@ -224,6 +224,10 @@
             .reverse()
             .map((i) => {
               const duzeltmeMi = i.tur === "duzeltme";
+              const yanit = itirazYaniti(i);
+              const durumMetni = yanit
+                ? `Yanıtlandı · ${tarihYaz(yanit.tarih)} · ${kacir(yanit.rol || "İşveren yetkilisi")}`
+                : "İnsan Denetimi Sorumlusu'na iletildi · Yanıt: en geç 5 iş günü";
               const turRozet = duzeltmeMi
                 ? `<span class="etiket uyari">Bilgi düzeltme${i.duzeltmeAlani ? " · " + kacir(i.duzeltmeAlani) : ""}</span>`
                 : `<span class="etiket">Yeniden inceleme itirazı</span>`;
@@ -232,7 +236,7 @@
                   <div class="talep-ust">
                     ${turRozet}
                     <span>${tarihYaz(i.tarih)}</span>
-                    <span class="etiket">İnsan Denetimi Sorumlusu'na iletildi · Yanıt: en geç 5 iş günü</span>
+                    <span class="etiket">${durumMetni}</span>
                   </div>
                   <div>${kacir(i.metin)}</div>
                 </li>`;

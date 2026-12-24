@@ -43,8 +43,9 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const aday = adaySecici(document.getElementById("secici"));
-    const ilan = VERI.ilan;
+    const ilan = adayinIlani(aday);
     const sonuc = skorHesapla(aday, ilan);
+    const gizli = skorGizliMi(aday); // ikinci bakış: skor ilk karardan sonra görünür
 
     const eslesenBeceriler = ilan.beceriler.filter((b) => aday.beceriler.includes(b));
     const eksikBeceriler = ilan.beceriler.filter((b) => !aday.beceriler.includes(b));
@@ -159,19 +160,29 @@
 
     document.getElementById("icerik").innerHTML = `
       ${
-        sonuc.belirsiz
-          ? `<p class="uyari-kutu"><strong>Sistem bu skordan emin değil.</strong> Bilinmeyen alan: <strong>${kacir(sonuc.eksikler.join(", "))}</strong>. Eksik bilgi sıfır sayılmadı; skor yalnızca bilinen alanlardan ölçeklendi. Karar vermeden önce eksik bilgiyi adaydan teyit edin.</p>`
+        sonuc.belirsiz && !gizli
+          ? `<p class="uyari-kutu"><strong>Sistem bu skordan emin değil.</strong> Bilinmeyen alan: <strong>${kacir(sonuc.eksikler.join(", "))}</strong>. Skor bu yüzden aralık olarak gösteriliyor: eksik bilgi hiç puan getirmezse ${sonuc.enDusuk}, tam puan getirirse ${sonuc.enYuksek}. Sıralamada, yalnızca bilinen alanlardan hesaplanan ${sonuc.skor} puan kullanılıyor. Karar vermeden önce eksik bilgiyi adaydan teyit edin.</p>`
           : ""
       }
 
-      <section class="kart">
+      ${gizli ? `<section class="kart">
+        <h2>İkinci bakış · ${kacir(aday.id)}</h2>
+        <p>Bu aday, ilk 50'nin dışından kurayla seçildi. Skoru ve faktör puanları, kararın kaydedilene kadar gizli.</p>
+        <ul>
+          <li><strong>Deneyim:</strong> ${aday.deneyimYil === null ? "Bilinmiyor, adaydan teyit et" : `${aday.deneyimYil} yıl`} (ilan en az ${ilan.enAzDeneyim} yıl istiyor)</li>
+          <li><strong>Dil:</strong> ${aday.diller === null ? "Bilinmiyor, adaydan teyit et" : kacir(aday.diller.join(", ")) || "Belirtilmemiş"} (ilan ${kacir(ilan.dil)} istiyor)</li>
+        </ul>
+        <strong style="font-size:.9rem">İlan becerileri (${kacir(ilan.baslik)}):</strong>
+        <div class="beceri-listesi">${beceriRozetleri}</div>
+      </section>` : `<section class="kart">
         <div class="skor-ust">
           <div>
             <h2>Uygunluk skoru · ${kacir(aday.id)}</h2>
             <p class="alt" style="margin-bottom:0">Sabit kurallı hesaplama (Beceri %60 · Deneyim %25 · Dil %15). Eğitilmiş kara kutu model kullanılmaz.</p>
           </div>
           <div style="text-align:right">
-            <div class="sayi">${sonuc.skor} <small>/ 100</small></div>
+            <div class="sayi">${skorMetni(sonuc)} <small>/ 100</small></div>
+            ${sonuc.belirsiz ? siraBandi(siraAraligi(aday, ilanAdaylari(ilan.id), ilan), ilanAdaylari(ilan.id).length) : ""}
             <span class="etiket ${sonuc.belirsiz ? "uyari" : ""}">${sonuc.belirsiz ? "Belirsiz · Teyit Gerekli" : "Tüm Faktörler Biliniyor"}</span>
           </div>
         </div>
@@ -186,7 +197,7 @@
           <strong style="font-size:.9rem">İlan becerileri (${kacir(ilan.baslik)}):</strong>
           <div class="beceri-listesi">${beceriRozetleri}</div>
         </div>
-      </section>
+      </section>`}
 
       <section class="kart">
         <h2>Skora GİRMEYEN bilgiler ve nedenleri</h2>
@@ -234,7 +245,7 @@
 
       <div class="aksiyonlar">
         <a class="dugme" href="karar.html?aday=${encodeURIComponent(aday.id)}">İnsan kararı ver →</a>
-        <a class="dugme ikincil" href="siralama.html">← Sıralamaya dön</a>
+        <a class="dugme ikincil" href="siralama.html?ilan=${ilan.id}">← Sıralamaya dön</a>
       </div>`;
   </script>
 </body>

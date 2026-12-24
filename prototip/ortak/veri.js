@@ -1,17 +1,54 @@
 // SENTETİK VERİ. Buradaki hiçbir kayıt gerçek bir kişiye ait değildir.
 // JSON yerine JS dosyası: sayfa dosyaya çift tıklanarak açıldığında da çalışsın diye.
 //
-// A-001 ile A-008 elle yazıldı; A-009 ile A-060 araclar/sentetik-veri.js ile üretildi (bkz. README, "Sentetik veri").
+// A-001 ile A-008 elle yazıldı; A-009 ile A-080 araclar/sentetik-veri.js ile üretildi (bkz. README, "Sentetik veri").
 
 const VERI = {
-  ilan: {
-    id: "ILN-01",
-    baslik: "Veri Analisti",
-    beceriler: ["SQL", "Python", "Excel", "Power BI", "İstatistik"],
-    enAzDeneyim: 3,
-    dil: "İngilizce",
-    hamMetin: "Genç ve dinamik ekibimize SQL ve Python bilen, en az 3 yıl deneyimli veri analisti arıyoruz.",
-  },
+  // Sentetik tarihlerin ölçüm günü. Sabit olmasaydı “eski bilgi” sayıları her gün değişir, belgelerle uyuşmazdı.
+  olcumTarihi: "2026-12-24",
+
+  // Skor kuralı üç ilanda da aynıdır; değişen yalnızca neyin arandığıdır.
+  ilanlar: [
+    {
+      id: "ILN-01",
+      baslik: "Veri Analisti",
+      beceriler: ["SQL", "Python", "Excel", "Power BI", "İstatistik"],
+      enAzDeneyim: 3,
+      dil: "İngilizce",
+      hamMetin: "Genç ve dinamik ekibimize SQL ve Python bilen, en az 3 yıl deneyimli veri analisti arıyoruz.",
+      temizMetin: "Yoğun tempoda birden çok işi takip edebilen, SQL ve Python bilen, en az 3 yıl deneyimli veri analisti arıyoruz.",
+    },
+    {
+      id: "ILN-02",
+      baslik: "Müşteri Destek Uzmanı",
+      beceriler: ["Müşteri İletişimi", "Telefon Desteği", "CRM", "Excel", "Şikâyet Yönetimi"],
+      enAzDeneyim: 1,
+      dil: "Almanca",
+      hamMetin: "Prezentabl bayan müşteri destek uzmanı arıyoruz. CRM bilen, Almanca konuşan.",
+      temizMetin: "Müşteriyle açık ve saygılı iletişim kurabilen müşteri destek uzmanı arıyoruz. CRM bilen, Almanca konuşan.",
+    },
+    {
+      id: "ILN-03",
+      baslik: "Depo ve Lojistik Sorumlusu",
+      beceriler: ["Stok Takibi", "SAP", "Excel", "Sevkiyat Planlama", "İş Güvenliği"],
+      enAzDeneyim: 5,
+      dil: "İngilizce",
+      hamMetin: "Askerliğini tamamlamış, 35 yaşını aşmamış, SAP bilen depo sorumlusu arıyoruz.",
+      temizMetin: "En az 5 yıl deneyimli, SAP bilen depo sorumlusu arıyoruz.",
+    },
+  ],
+
+  // İlan metninde aranan ayrımcı ifadeler (küçük harfle). Liste örnektir; gerçek üründe hukuk birimi yönetir.
+  // yasSiniri: ifade ölçüt olsaydı bu yaş ve üstü dışarıda kalırdı (E7, “Bir kelimenin bedeli”).
+  // hamMetin yalnızca İK ekranında görünür, adaya temizMetin gösterilir.
+  riskliIfadeler: [
+    { ara: "genç", konu: "yaş", yasSiniri: 35, neden: "Yaşa göre ayrım", oneri: "Yoğun tempoda birden çok işi takip edebilen" },
+    { ara: "dinamik", konu: "yaş", neden: "Yaşa göre ayrım: çoğu zaman “genç” yerine kullanılır", oneri: "Yoğun tempoda birden çok işi takip edebilen" },
+    { ara: "bayan", konu: "cinsiyet", neden: "Cinsiyete göre ayrım", oneri: null },
+    { ara: "prezentabl", konu: "dış görünüş", neden: "Dış görünüşe göre ayrım", oneri: "Müşteriyle açık ve saygılı iletişim kurabilen" },
+    { ara: "askerliğini tamamlamış", konu: "cinsiyet", neden: "Dolaylı olarak cinsiyete göre ayrım", oneri: null },
+    { ara: "35 yaşını aşmamış", konu: "yaş", yasSiniri: 35, neden: "Yaşa göre ayrım", oneri: "En az 5 yıl deneyimli" },
+  ],
 
   // Veri kalitesi eşikleri (B3 ile aynı). E3 ve E7 buradan okur; değişirse B3 de güncellenir.
   esikler: {
@@ -22,6 +59,7 @@ const VERI = {
   },
 
   // deneyimYil: null = "bilinmiyor". Bilinmeyeni 0 yazmıyoruz; 0 "deneyimi yok" demektir.
+  // ilanId yoksa aday ILN-01'e başvurmuştur.
   // okulHam: adayın yazdığı değer, okul: ana veriyle (MDM) eşleşmiş değer.
   adaylar: [
     { id: "A-001", beceriler: ["SQL", "Python", "Excel", "Power BI"], deneyimYil: 4, diller: ["İngilizce"], okulHam: "METU", okul: "Orta Doğu Teknik Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-12-02",
@@ -170,6 +208,26 @@ const VERI = {
     { id: "A-058", beceriler: ["Power BI", "Python"], deneyimYil: 4, diller: ["İngilizce"], okulHam: "Anadolu Üniversitesi (AÖF)", okul: "Anadolu Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-11-29", ozet: null },
     { id: "A-059", beceriler: ["Power BI", "İstatistik"], deneyimYil: 9, diller: ["İngilizce"], okulHam: "Firat Univ.", okul: "Fırat Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-11-28", ozet: null },
     { id: "A-060", beceriler: ["Python"], deneyimYil: null, diller: ["İngilizce"], okulHam: "Çukurova Ünv.", okul: "Çukurova Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-12-07", ozet: null },
+    { id: "A-061", ilanId: "ILN-02", beceriler: ["Excel", "Telefon Desteği", "CRM", "Şikâyet Yönetimi"], deneyimYil: 9, diller: ["Almanca"], okulHam: "Karadeniz Teknik", okul: "Karadeniz Teknik Üniversitesi", kaynak: "Word özgeçmiş", guncelleme: "2024-11-27", ozet: null },
+    { id: "A-062", ilanId: "ILN-02", beceriler: ["Excel", "CRM", "Müşteri İletişimi"], deneyimYil: 2, diller: ["Almanca"], okulHam: "ITU", okul: "İstanbul Teknik Üniversitesi", kaynak: "Platform formu", guncelleme: "2026-11-29", ozet: null },
+    { id: "A-063", ilanId: "ILN-02", beceriler: ["Excel", "Telefon Desteği"], deneyimYil: 0, diller: null, okulHam: "Firat Univ.", okul: "Fırat Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-12-04", ozet: null },
+    { id: "A-064", ilanId: "ILN-02", beceriler: ["Excel", "Şikâyet Yönetimi", "Telefon Desteği", "Müşteri İletişimi", "CRM"], deneyimYil: 11, diller: ["Almanca", "İngilizce"], okulHam: "Meslek Yüksekokulu", okul: null, kaynak: "PDF özgeçmiş", guncelleme: "2026-11-13", ozet: null },
+    { id: "A-065", ilanId: "ILN-02", beceriler: ["Şikâyet Yönetimi", "Müşteri İletişimi"], deneyimYil: 3, diller: [], okulHam: "KTÜ", okul: "Karadeniz Teknik Üniversitesi", kaynak: "Platform formu", guncelleme: "2026-12-10", ozet: null },
+    { id: "A-066", ilanId: "ILN-02", beceriler: ["CRM", "Şikâyet Yönetimi", "Excel"], deneyimYil: 3, diller: ["Almanca"], okulHam: "Orta Doğu Teknik Üniv.", okul: "Orta Doğu Teknik Üniversitesi", kaynak: "Platform formu", guncelleme: "2025-05-09", ozet: null },
+    { id: "A-067", ilanId: "ILN-02", beceriler: ["CRM", "Müşteri İletişimi", "Excel"], deneyimYil: 3, diller: ["Almanca"], okulHam: "ITU", okul: "İstanbul Teknik Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-12-02", ozet: null },
+    { id: "A-068", ilanId: "ILN-02", beceriler: ["Şikâyet Yönetimi", "Telefon Desteği", "CRM"], deneyimYil: null, diller: ["Almanca", "İngilizce"], okulHam: "İstanbul Teknik Üni.", okul: "İstanbul Teknik Üniversitesi", kaynak: "Word özgeçmiş", guncelleme: "2026-12-11", ozet: null },
+    { id: "A-069", ilanId: "ILN-02", beceriler: ["CRM", "Şikâyet Yönetimi", "Telefon Desteği", "Müşteri İletişimi"], deneyimYil: 19, diller: ["Almanca", "İngilizce"], okulHam: "KTÜ", okul: "Karadeniz Teknik Üniversitesi", kaynak: "Word özgeçmiş", guncelleme: "2026-12-20", ozet: null },
+    { id: "A-070", ilanId: "ILN-02", beceriler: ["Excel", "Telefon Desteği"], deneyimYil: 25, diller: ["Almanca", "İngilizce"], okulHam: "Çukurova Ünv.", okul: "Çukurova Üniversitesi", kaynak: "Word özgeçmiş", guncelleme: "2026-10-27", ozet: null },
+    { id: "A-071", ilanId: "ILN-03", beceriler: ["Sevkiyat Planlama", "Stok Takibi"], deneyimYil: 7, diller: [], okulHam: "Fırat Üniversitesi", okul: "Fırat Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-11-27", ozet: null },
+    { id: "A-072", ilanId: "ILN-03", beceriler: ["İş Güvenliği", "SAP", "Stok Takibi", "Sevkiyat Planlama"], deneyimYil: 7, diller: ["İngilizce"], okulHam: "Ege Üni.", okul: "Ege Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-10-26", ozet: null },
+    { id: "A-073", ilanId: "ILN-03", beceriler: ["İş Güvenliği", "Stok Takibi", "Sevkiyat Planlama", "Excel"], deneyimYil: 5, diller: null, okulHam: "İstanbul Teknik Üni.", okul: "İstanbul Teknik Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-11-29", ozet: null },
+    { id: "A-074", ilanId: "ILN-03", beceriler: ["SAP", "İş Güvenliği", "Sevkiyat Planlama"], deneyimYil: 2, diller: ["İngilizce"], okulHam: "Anadolu Üniversitesi (AÖF)", okul: "Anadolu Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2025-05-22", ozet: null },
+    { id: "A-075", ilanId: "ILN-03", beceriler: ["SAP", "İş Güvenliği", "Stok Takibi"], deneyimYil: 10, diller: [], okulHam: "Fırat Üniversitesi", okul: "Fırat Üniversitesi", kaynak: "Platform formu", guncelleme: "2026-11-15", ozet: null },
+    { id: "A-076", ilanId: "ILN-03", beceriler: ["SAP", "Stok Takibi", "İş Güvenliği", "Sevkiyat Planlama"], deneyimYil: 6, diller: ["Almanca"], okulHam: "Fırat Üniversitesi", okul: "Fırat Üniversitesi", kaynak: "PDF özgeçmiş", guncelleme: "2026-11-27", ozet: null },
+    { id: "A-077", ilanId: "ILN-03", beceriler: ["Sevkiyat Planlama", "İş Güvenliği"], deneyimYil: null, diller: ["İngilizce", "Almanca"], okulHam: "KTÜ", okul: "Karadeniz Teknik Üniversitesi", kaynak: "Word özgeçmiş", guncelleme: "2026-11-16", ozet: null },
+    { id: "A-078", ilanId: "ILN-03", beceriler: ["Stok Takibi", "SAP", "İş Güvenliği"], deneyimYil: 19, diller: ["İngilizce"], okulHam: "Ege Universitesi", okul: "Ege Üniversitesi", kaynak: "Platform formu", guncelleme: "2026-12-09", ozet: null },
+    { id: "A-079", ilanId: "ILN-03", beceriler: ["Sevkiyat Planlama", "Excel", "İş Güvenliği", "Stok Takibi"], deneyimYil: 5, diller: ["İngilizce"], okulHam: "Fırat Üniversitesi", okul: "Fırat Üniversitesi", kaynak: "Platform formu", guncelleme: "2026-12-16", ozet: null },
+    { id: "A-080", ilanId: "ILN-03", beceriler: ["SAP", "Sevkiyat Planlama", "Stok Takibi", "İş Güvenliği", "Excel"], deneyimYil: 2, diller: ["İngilizce", "Almanca"], okulHam: "Cukurova Uni.", okul: "Çukurova Üniversitesi", kaynak: "Word özgeçmiş", guncelleme: "2026-01-11", ozet: null },
   ],
 
   // Denetim tablosu: yalnızca adillik ölçümü içindir, skor.js bu alanı OKUMAZ.
@@ -237,5 +295,25 @@ const VERI = {
     "A-058": { cinsiyet: "E", yasGrubu: "35-44", kurulUygun: false },
     "A-059": { cinsiyet: "K", yasGrubu: "55+", kurulUygun: true },
     "A-060": { cinsiyet: "K", yasGrubu: "18-24", kurulUygun: false },
+    "A-061": { cinsiyet: "K", yasGrubu: "35-44", kurulUygun: true },
+    "A-062": { cinsiyet: "K", yasGrubu: "18-24", kurulUygun: true },
+    "A-063": { cinsiyet: "E", yasGrubu: "18-24", kurulUygun: false },
+    "A-064": { cinsiyet: "K", yasGrubu: "35-44", kurulUygun: true },
+    "A-065": { cinsiyet: "E", yasGrubu: "25-34", kurulUygun: false },
+    "A-066": { cinsiyet: "E", yasGrubu: "35-44", kurulUygun: true },
+    "A-067": { cinsiyet: "K", yasGrubu: "25-34", kurulUygun: true },
+    "A-068": { cinsiyet: "K", yasGrubu: "25-34", kurulUygun: true },
+    "A-069": { cinsiyet: "E", yasGrubu: "45-54", kurulUygun: true },
+    "A-070": { cinsiyet: "E", yasGrubu: "45-54", kurulUygun: false },
+    "A-071": { cinsiyet: "K", yasGrubu: "25-34", kurulUygun: false },
+    "A-072": { cinsiyet: "E", yasGrubu: "25-34", kurulUygun: true },
+    "A-073": { cinsiyet: "E", yasGrubu: "25-34", kurulUygun: true },
+    "A-074": { cinsiyet: "E", yasGrubu: "18-24", kurulUygun: false },
+    "A-075": { cinsiyet: "K", yasGrubu: "35-44", kurulUygun: true },
+    "A-076": { cinsiyet: "K", yasGrubu: "35-44", kurulUygun: true },
+    "A-077": { cinsiyet: "E", yasGrubu: "35-44", kurulUygun: false },
+    "A-078": { cinsiyet: "K", yasGrubu: "45-54", kurulUygun: true },
+    "A-079": { cinsiyet: "K", yasGrubu: "45-54", kurulUygun: false },
+    "A-080": { cinsiyet: "E", yasGrubu: "18-24", kurulUygun: false },
   },
 };

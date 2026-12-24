@@ -10,6 +10,7 @@ flowchart LR
   E3 --> E4[E4 Neden bu skor?]
   E4 --> E5[E5 İnsan kararı]
   E5 --> E6
+  E6 -->|İtiraz: yeni insan kararı| E5
   E6 --> E7[E7 İzleme paneli]
   E5 --> E7
 ```

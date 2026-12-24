@@ -25,7 +25,14 @@
 <body data-ekran="E2">
   <main>
     <h1>Başvuru</h1>
-    <p class="alt">Veri Analisti ilanına başvuruyorsun.</p>
+    <label for="ilan" style="margin-top:0">Hangi ilana başvuruyorsun?</label>
+    <select id="ilan" style="margin-bottom:18px"></select>
+
+    <section class="kart">
+      <h2 id="ilan-baslik"></h2>
+      <p id="ilan-metni"></p>
+      <p class="alt" id="ilan-notu" style="margin:0"></p>
+    </section>
 
     <section class="kart" aria-labelledby="aydinlatma-baslik">
       <h2 id="aydinlatma-baslik">Verilerin nasıl kullanılacak?</h2>
@@ -38,7 +45,7 @@
       <div class="ozet-izgara">
         <div class="ozet-kutu">
           <strong>Hangi veriler?</strong>
-          Becerilerin, deneyim sürene, bildiğin diller ve özgeçmişinin işle ilgili metni.
+          Becerilerin, deneyim süren, bildiğin diller ve özgeçmişinin işle ilgili metni.
         </div>
         <div class="ozet-kutu">
           <strong>Hangi amaçla?</strong>
@@ -81,7 +88,7 @@
         </ul>
 
         <h3>Ayrımcılık ölçümü için tutulan bilgiler</h3>
-        <p>İstersen cinsiyet ve yaş grubu beyan edebilirsin. Bu bilgiler sıralamana <strong>hiçbir şekilde</strong> girmez; ayrı ve erişimi kısıtlı bir tabloda durur. Tek amaçları, sistemin belirli grupları sistematik olarak geri plana atıp atmadığını ölçebilmemizdir. Beyan etmemek başvurunu etkilemez.</p>
+        <p>İstersen cinsiyet ve yaş grubu beyan edebilirsin. Bu bilgiler sıralamana <strong>hiçbir şekilde</strong> girmez; ayrı ve erişimi kısıtlı bir tabloda durur. Tek amaçları, sistemin belirli grupları sistematik olarak geri plana atıp atmadığını ölçebilmemizdir. Beyan etmemek başvurunu etkilemez. Bu prototipte beyan alanı yoktur.</p>
 
         <h3>KVKK md. 11 kapsamındaki hakların</h3>
         <ul>
@@ -103,7 +110,7 @@
           <ul class="veri-liste">
             <li>İlandaki becerilerle eşleşen becerilerin
               <span class="neden">Skorun %60'ı</span></li>
-            <li>Deneyim sürene
+            <li>Deneyim süren
               <span class="neden">Skorun %25'i. Boş bırakırsan sıfır sayılmaz, “bilinmiyor” olarak işaretlenir.</span></li>
             <li>İlanın istediği dil bilgisi
               <span class="neden">Skorun %15'i</span></li>
@@ -137,7 +144,7 @@
       <label for="deneyim">Deneyim (yıl)</label>
       <input type="number" id="deneyim" min="0" max="50" aria-describedby="deneyim-not">
       <p class="alt" id="deneyim-not">Boş bırakırsan “bilinmiyor” olarak kaydedilir, sıfır sayılmaz.</p>
-      <label class="secim"><input type="checkbox" id="dil"> İngilizce biliyorum</label>
+      <label class="secim"><input type="checkbox" id="dil"> <span id="dil-adi"></span></label>
 
       <label class="secim"><input type="checkbox" required> Aydınlatma metnini okudum</label>
       <p class="riza-not">Bu kutu bir onay değil, metni gördüğünün teyididir. Başvurunun değerlendirilmesi için ayrıca bir izin vermen gerekmez; işleme dayanağımızı yukarıda açıkladık.</p>
@@ -151,7 +158,15 @@
   <script src="ortak/depo.js"></script>
   <script src="ortak/kabuk.js"></script>
   <script>
-    document.getElementById("beceriler").innerHTML = VERI.ilan.beceriler
+    const ilan = ilanSecici(document.getElementById("ilan"));
+    document.getElementById("ilan-baslik").textContent = ilan.baslik;
+    document.getElementById("ilan-metni").textContent = ilan.temizMetin;
+    const konular = [...new Set(ilanIfadeleri(ilan).map((r) => r.konu))];
+    document.getElementById("ilan-notu").textContent = konular.length
+      ? `Bu ilandan ${konular.join(" ve ")} ile ilgili ifadeler çıkarıldı. Bu bilgiler sıralamaya girmez.`
+      : "";
+    document.getElementById("dil-adi").textContent = `${ilan.dil} biliyorum`;
+    document.getElementById("beceriler").innerHTML = ilan.beceriler
       .map((b) => `<label class="secim"><input type="checkbox" name="beceri" value="${kacir(b)}"> ${kacir(b)}</label>`)
       .join("");
 
@@ -161,9 +176,10 @@
       const id = yeniAdayNo();
       depoEkle("basvurular", {
         id,
+        ilanId: ilan.id,
         beceriler: [...document.querySelectorAll("[name=beceri]:checked")].map((k) => k.value),
         deneyimYil: deneyim === "" ? null : Number(deneyim),
-        diller: document.getElementById("dil").checked ? ["İngilizce"] : [],
+        diller: document.getElementById("dil").checked ? [ilan.dil] : [],
         okulHam: null,
         okul: null,
         kaynak: "Platform formu",

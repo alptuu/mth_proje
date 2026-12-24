@@ -5,35 +5,100 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Başvuru sıralaması · İşKöprüsü</title>
   <link rel="stylesheet" href="ortak/stil.css">
+  <style>
+    .ilan-kartlari { margin-bottom: 18px; }
+    .ilan-karti { display: block; color: var(--murekkep); text-decoration: none; }
+    .ilan-karti:hover { border-color: var(--ana); }
+    .ilan-karti[aria-current] { border: 2px solid var(--ana); background: var(--ana-acik); }
+    .ilan-karti strong { display: block; color: var(--ana); margin-bottom: 4px; }
+    .filtre { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; }
+    .filtre label { margin: 0 0 4px; font-size: .9rem; }
+    .filtre select, .filtre input { width: auto; max-width: 100%; }
+    .filtre input[type=number] { width: 90px; }
+    .filtre input[type=search] { width: 130px; font: inherit; padding: 9px; border: 1px solid #8b9a97; border-radius: 7px; }
+    .filtre fieldset { margin: 0; }
+    .filtre legend { font-size: .9rem; }
+    .filtre .beceriler { display: flex; flex-wrap: wrap; gap: 0 14px; }
+    .filtre .beceriler label { font-weight: 400; font-size: .94rem; }
+    td { font-variant-numeric: tabular-nums; }
+  </style>
 </head>
 <body data-ekran="E3">
   <main>
     <h1>Başvuru sıralaması</h1>
-    <p class="alt">İlan: Veri Analisti. Adaylar takma adla gösterilir.</p>
+    <p class="alt">Adaylar takma adla gösterilir.</p>
 
-    <div id="ilan-uyari"></div>
+    <nav class="izgara ilan-kartlari" id="ilanlar" aria-label="İlanlar"></nav>
+
+    <section class="kart">
+      <h2>İlanın önce ve sonra hâli</h2>
+      <div class="izgara">
+        <div><strong>Önce: işverenin yazdığı metin</strong><p id="metin-once"></p></div>
+        <div><strong>Sonra: yayımlanan metin</strong><p id="metin-sonra"></p></div>
+      </div>
+      <div class="tablo-kap"><table>
+        <thead><tr><th>Çıkarılan ifade</th><th>Neden sorunlu?</th><th>Yerine</th></tr></thead>
+        <tbody id="ifadeler"></tbody>
+      </table></div>
+      <p class="alt" style="margin:12px 0 0">Bu ifadeler skora girmez, ama bazı adayları başvurmaktan caydırabilir. Sistem yalnızca örnek kelimeleri arar, her ayrımcı ifadeyi yakalayamaz; metni sen de oku.</p>
+    </section>
 
     <section class="kart">
       <h2>Listeyi okurken</h2>
       <ul>
-        <li><strong>Bilgi eksik:</strong> Adayın deneyim ya da dil bilgisi okunamadı. Skor yalnızca bilinen alanlardan hesaplandı, bu yüzden olduğundan yüksek ya da düşük olabilir. Karar vermeden önce eksik bilgiyi adaydan iste; eksikliği olumsuz karar nedeni sayma.</li>
+        <li><strong>Bilgi eksik:</strong> Adayın deneyim ya da dil bilgisi okunamadı. Skor bu yüzden aralık olarak yazılır: eksik bilgi hiç puan getirmezse alt sınır, tam puan getirirse üst sınır geçerlidir. Listedeki yeri, bilinen alanlardan hesaplanan skor belirler. Karar vermeden önce eksik bilgiyi adaydan iste; eksikliği olumsuz karar nedeni sayma.</li>
         <li><strong>Eski bilgi:</strong> Özgeçmiş <span id="tazelik-esik"></span> günden uzun süredir güncellenmemiş. Skoru düşürmez; adaydan güncel bilgi iste.</li>
       </ul>
       <p id="ozet" style="margin-bottom:0"></p>
+      <p class="uyari-kutu" id="once-ara" style="margin:12px 0 0" hidden></p>
     </section>
+
+    <form class="kart" id="filtre">
+      <h2>Filtrele</h2>
+      <div class="filtre">
+        <div><label for="f-durum">Durum</label>
+          <select id="f-durum">
+            <option value="">Tümü</option>
+            <option value="bekliyor">Karar bekliyor</option>
+            <option value="verildi">Karar verildi</option>
+            <option value="talep">İtiraz ya da düzeltme talebi var</option>
+          </select></div>
+        <div><label for="f-bilgi">Bilgi</label>
+          <select id="f-bilgi">
+            <option value="">Tümü</option>
+            <option value="eksik">Bilgi eksik</option>
+            <option value="eski">Bilgi eski</option>
+          </select></div>
+        <div><label for="f-deneyim">En az deneyim (yıl)</label><input type="number" id="f-deneyim" min="0" max="50"></div>
+        <div><label for="f-ara">Aday numarası</label><input type="search" id="f-ara" placeholder="A-012"></div>
+        <fieldset><legend>Beceri (seçilenlerin hepsi)</legend><div class="beceriler" id="f-beceri"></div></fieldset>
+      </div>
+      <p id="gizlenen" role="status" style="margin:12px 0 0"></p>
+      <button type="reset" class="ikincil" id="temizle" hidden>Filtreyi temizle</button>
+      <p class="alt" style="margin:12px 0 0">Skor filtresi yok: Skor sınırı koymak, gizli bir otomatik eleme olurdu. Okul, yaş ve cinsiyet filtresi de yok, çünkü bu bilgiler skora girmez. Deneyimi bilinmeyen aday, deneyim filtresinde listede kalır.</p>
+    </form>
 
     <section class="kart">
       <h2>Öncelikli inceleme listesi</h2>
       <div class="tablo-kap"><table>
-        <thead><tr><th>Aday</th><th>Skor</th><th>Belirsizlik</th><th>Veri kaynağı</th><th>Güncelleme</th><th>Karar</th><th></th></tr></thead>
+        <thead><tr><th>Sıra</th><th>Aday</th><th>Skor</th><th>Deneyim</th><th>Belirsizlik</th><th>Veri kaynağı</th><th>Güncelleme</th><th>Karar</th><th></th></tr></thead>
         <tbody id="ilk"></tbody>
       </table></div>
     </section>
-    <section class="kart">
+    <section class="kart" id="ikinci-bakis" style="border:2px solid var(--ana)" hidden>
+      <h2>İkinci bakış</h2>
+      <p><strong>Sistemin görmediği yere de bakıyoruz.</strong> İlk 50'nin dışından <span id="bakis-sayi"></span> aday kurayla seçildi. Skorları, sen karar verene kadar gizli; belki sıralama bir şey kaçırdı. Adaylar değiştirilemez ve filtreden etkilenmez.</p>
+      <div class="tablo-kap"><table>
+        <thead><tr><th>Aday</th><th>Skor</th><th>Deneyim</th><th>Belirsizlik</th><th>Veri kaynağı</th><th>Güncelleme</th><th>Karar</th><th></th></tr></thead>
+        <tbody id="bakis"></tbody>
+      </table></div>
+    </section>
+    <p class="kart" id="bekleyen-yok" hidden>Bu ilanda 50'den az başvuru var. Hiçbir aday bekletilmiyor.</p>
+    <section class="kart" id="bekleyenler">
       <h2>Henüz incelenmedi</h2>
       <p>Bu adaylar elenmedi. Sıralamada ilk 50'nin dışında kaldılar ve incelenmeyi bekliyorlar.</p>
       <div class="tablo-kap"><table>
-        <thead><tr><th>Aday</th><th>Skor</th><th>Belirsizlik</th><th>Veri kaynağı</th><th>Güncelleme</th><th>Karar</th><th></th></tr></thead>
+        <thead><tr><th>Sıra</th><th>Aday</th><th>Skor</th><th>Deneyim</th><th>Belirsizlik</th><th>Veri kaynağı</th><th>Güncelleme</th><th>Karar</th><th></th></tr></thead>
         <tbody id="kalan"></tbody>
       </table></div>
     </section>
@@ -44,49 +109,123 @@
   <script src="ortak/depo.js"></script>
   <script src="ortak/kabuk.js"></script>
   <script>
-    // Özgeçmişin kaç gün önce güncellendiği
-    function yasGun(aday) {
-      return Math.floor((Date.now() - new Date(aday.guncelleme)) / 86400000);
-    }
-    const eskiMi = (aday) => yasGun(aday) > VERI.esikler.tazelikGun;
+    const ilan = secilenIlan();
+    document.getElementById("ilanlar").innerHTML = VERI.ilanlar
+      .map((i) => {
+        const adaylar = ilanAdaylari(i.id);
+        const bekleyen = adaylar.filter((a) => !sonKarar(a.id)).length;
+        const talep = adaylar.filter((a) => bekleyenItirazlar(a.id).length).length;
+        return `<a class="kart ilan-karti" href="?ilan=${i.id}" ${i === ilan ? 'aria-current="true"' : ""}>
+          <strong>${kacir(i.baslik)}</strong>${adaylar.length} başvuru<br>${bekleyen} karar bekliyor<br>${talep} itiraz ya da düzeltme talebi</a>`;
+      })
+      .join("");
 
-    // İlan metninde ayrımcı olabilecek ifadeleri arar. Liste örnektir; gerçek üründe hukuk birimi yönetir.
-    const RISKLI_IFADELER = [
-      { ara: "genç", neden: "yaşa göre ayrım yapar" },
-      { ara: "dinamik", neden: "çoğu zaman “genç” yerine kullanılır" },
-      { ara: "askerliğini", neden: "dolaylı olarak cinsiyete göre ayrım yapar" },
-    ];
-    const ilanMetni = VERI.ilan.hamMetin.toLocaleLowerCase("tr-TR");
-    const bulunan = RISKLI_IFADELER.filter((r) => ilanMetni.includes(r.ara));
-    if (bulunan.length) {
-      document.getElementById("ilan-uyari").innerHTML = `<div class="uyari-kutu">
-        <strong>İlan metnini gözden geçir.</strong> Ayrımcı olabilecek ifadeler var:
-        <ul>${bulunan.map((r) => `<li>“${kacir(r.ara)}”: ${kacir(r.neden)}</li>`).join("")}</ul>
-        İlan metnin: <em>“${kacir(VERI.ilan.hamMetin)}”</em><br>
-        Bu ifadeler skora girmez, ama bazı adayları başvurudan caydırabilir. Yerine işin gerektirdiği beceriyi yaz.
-      </div>`;
-    }
+    // İlanın ilk metninde riskli ifadeleri işaretler
+    const ifadeler = ilanIfadeleri(ilan);
+    const kucukMetin = ilan.hamMetin.toLocaleLowerCase("tr-TR");
+    let once = "";
+    let konum = 0;
+    ifadeler
+      .map((r) => ({ bas: kucukMetin.indexOf(r.ara), son: kucukMetin.indexOf(r.ara) + r.ara.length }))
+      .sort((a, b) => a.bas - b.bas)
+      .forEach(({ bas, son }) => {
+        once += kacir(ilan.hamMetin.slice(konum, bas)) + `<mark>${kacir(ilan.hamMetin.slice(bas, son))}</mark>`;
+        konum = son;
+      });
+    document.getElementById("metin-once").innerHTML = once + kacir(ilan.hamMetin.slice(konum));
+    document.getElementById("metin-sonra").textContent = ilan.temizMetin;
+    document.getElementById("ifadeler").innerHTML = ifadeler
+      .map((r) => `<tr><td>${kacir(r.ara)}</td><td>${kacir(r.neden)}</td><td>${r.oneri ? "“" + kacir(r.oneri) + "”" : "İfadeyi sil"}</td></tr>`)
+      .join("");
 
-    function satir({ aday, sonuc }) {
+    function satir({ aday, sonuc, sira, aralik, bakis }) {
       const karar = sonKarar(aday.id);
+      const bekleyen = bekleyenItirazlar(aday.id);
+      const talep = bekleyen.some((i) => i.tur !== "duzeltme") ? "İtiraz var" : bekleyen.length ? "Düzeltme talebi var" : "";
       return `<tr>
-        <td>${kacir(aday.id)}</td>
-        <td><strong>${sonuc.skor}</strong></td>
+        ${bakis ? "" : `<td>${sira}</td>`}
+        <td style="white-space:nowrap">${kacir(aday.id)}</td>
+        <td>${skorGizliMi(aday) ? '<span class="etiket">İkinci bakış</span>' : `<strong style="white-space:nowrap">${skorMetni(sonuc)}</strong>${aralik ? siraBandi(aralik, sirali.length) : ""}`}</td>
+        <td>${aday.deneyimYil === null ? "Bilinmiyor" : aday.deneyimYil + " yıl"}</td>
         <td>${sonuc.belirsiz ? '<span class="etiket uyari">Bilgi eksik</span>' : "Yok"}</td>
         <td>${kacir(aday.kaynak)}</td>
         <td>${tarihYaz(aday.guncelleme)}${eskiMi(aday) ? ` <span class="etiket uyari">Eski bilgi (${yasGun(aday)} gün)</span>` : ""}</td>
-        <td>${karar ? KARAR_ADLARI[karar.karar] : "Bekliyor"}</td>
+        <td>${karar ? KARAR_ADLARI[karar.karar] : "Bekliyor"}${talep && ` <span class="etiket uyari">${talep}</span>`}</td>
         <td><a href="aday.html?aday=${encodeURIComponent(aday.id)}">İncele</a></td>
       </tr>`;
     }
 
-    const sirali = sirala(tumAdaylar(), VERI.ilan);
+    // Sıra ve ilk 50 her zaman bütün başvurularla hesaplanır; filtre yalnızca görünen satırları azaltır.
+    const sirali = sirala(ilanAdaylari(ilan.id), ilan).map((s, i) => ({
+      ...s,
+      sira: i + 1,
+      aralik: s.sonuc.belirsiz ? siraAraligi(s.aday, ilanAdaylari(ilan.id), ilan) : null,
+    }));
     document.getElementById("tazelik-esik").textContent = VERI.esikler.tazelikGun;
     document.getElementById("ozet").textContent =
       `${sirali.length} başvurunun ${sirali.filter((s) => s.sonuc.belirsiz).length} tanesinde bilgi eksik, ${sirali.filter((s) => eskiMi(s.aday)).length} tanesinde bilgi eski.`;
-    const bos = '<tr><td colspan="7">Bu listede aday yok.</td></tr>';
-    document.getElementById("ilk").innerHTML = sirali.slice(0, ILK_LISTE).map(satir).join("") || bos;
-    document.getElementById("kalan").innerHTML = sirali.slice(ILK_LISTE).map(satir).join("") || bos;
+    const bos = '<tr><td colspan="9">Bu filtreyle görünen aday yok.</td></tr>';
+
+    document.getElementById("f-beceri").innerHTML = ilan.beceriler
+      .map((b) => `<label class="secim"><input type="checkbox" value="${kacir(b)}"> ${kacir(b)}</label>`)
+      .join("");
+
+    function filtreOku() {
+      const deger = (id) => document.getElementById(id).value.trim();
+      const durum = deger("f-durum");
+      const bilgi = deger("f-bilgi");
+      const deneyim = deger("f-deneyim");
+      const ara = deger("f-ara").toLocaleUpperCase("tr-TR");
+      const beceriler = [...document.querySelectorAll("#f-beceri :checked")].map((k) => k.value);
+      return ({ aday, sonuc }) =>
+        (!durum ||
+          (durum === "bekliyor" && !sonKarar(aday.id)) ||
+          (durum === "verildi" && sonKarar(aday.id)) ||
+          (durum === "talep" && bekleyenItirazlar(aday.id).length > 0)) &&
+        (!bilgi || (bilgi === "eksik" ? sonuc.belirsiz : eskiMi(aday))) &&
+        (deneyim === "" || aday.deneyimYil === null || aday.deneyimYil >= Number(deneyim)) &&
+        aday.id.includes(ara) &&
+        beceriler.every((b) => aday.beceriler.includes(b));
+    }
+    const bekleyenVar = sirali.length > ILK_LISTE;
+    const kura = ikinciBakisAdaylari(ilanAdaylari(ilan.id), ilan).map((a) => a.id);
+    const kuradaMi = (s) => kura.includes(s.aday.id);
+    document.getElementById("ikinci-bakis").hidden = !kura.length;
+    document.getElementById("bakis-sayi").textContent = kura.length;
+    // Eksik bilgisi yüzünden ilk 50 sınırının iki yanına da düşebilen adaylar
+    const sinirda = sirali.filter((s) => s.aralik && s.aralik[0] <= ILK_LISTE && s.aralik[1] > ILK_LISTE);
+    if (sinirda.length) {
+      const kurada = sinirda.filter((s) => skorGizliMi(s.aday)).length;
+      const kutu = document.getElementById("once-ara");
+      kutu.hidden = false;
+      kutu.innerHTML = `<strong>Önce bu adayları ara:</strong> Bilgisi eksik ${sirali.filter((s) => s.aralik).length} adaydan ${sinirda.length} tanesinin ilk 50'ye girip girmemesi yalnızca eksik bilgiye bağlı: ${sinirda.filter((s) => !skorGizliMi(s.aday)).map((s) => s.aday.id).join(", ")}${kurada ? ` ve “İkinci bakış” listesindeki ${kurada} aday` : ""}.`;
+    }
+
+    // Kura sırasıyla yazılır; skor sırası skoru ele verirdi.
+    document.getElementById("bakis").innerHTML = kura
+      .map((id) => satir({ ...sirali.find((s) => s.aday.id === id), bakis: true }))
+      .join("");
+    document.getElementById("bekleyenler").hidden = !bekleyenVar;
+    document.getElementById("bekleyen-yok").hidden = bekleyenVar;
+
+    function listeleriYaz() {
+      const uygunMu = filtreOku();
+      const ilk = sirali.slice(0, ILK_LISTE).filter(uygunMu);
+      const kalan = sirali.slice(ILK_LISTE).filter((s) => !kuradaMi(s) && uygunMu(s));
+      const gizli = sirali.length - ilk.length - kalan.length - kura.length;
+      document.getElementById("ilk").innerHTML = ilk.map(satir).join("") || bos;
+      document.getElementById("kalan").innerHTML = kalan.map(satir).join("") || bos;
+      document.getElementById("gizlenen").innerHTML = gizli
+        ? `<strong>${sirali.length} adaydan ${gizli} tanesi filtre yüzünden görünmüyor.</strong> Elenmediler.`
+        : "Bütün adaylar görünüyor.";
+      document.getElementById("temizle").hidden = !gizli;
+    }
+
+    const filtre = document.getElementById("filtre");
+    filtre.oninput = listeleriYaz;
+    filtre.onsubmit = (olay) => olay.preventDefault();
+    filtre.onreset = () => setTimeout(listeleriYaz); // değerler sıfırlandıktan sonra
+    listeleriYaz();
   </script>
 </body>
 </html>

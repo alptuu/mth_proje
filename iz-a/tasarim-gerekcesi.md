@@ -22,7 +22,13 @@
 - **Tasarım kararı:** `itiraz.html` ekranı en üstte teknik terim içermeyen *“Beni bir algoritma mı eliyor?”* güvence kutusuyla açılır. Adaya başvuru durumu, değerlendirilen ve dışlanan bilgiler sade dille gösterilir. Form iki açık seçenek sunar: *“Sonucun yeniden incelenmesini istiyorum”* ve *“Bilgim yanlış veya eksik, düzeltmek istiyorum”*. Sürecin kime gittiği (**İnsan Denetimi Sorumlusu — R**), kimin hesap verdiği (**Ürün Müdürü — A**) ve yanıt süresi (**en geç 5 iş günü**) formun hemen üzerinde açıkça belirtilir.
 - **Yönetişim dayanağı (B1, B5, B6, B8):** KVKK Madde 11 otomatik analiz sonucuna itiraz ve veri düzeltme hakkı tanır; AB Yapay Zeka Yasası Madde 14 anlamlı insan gözetimi ister. İtiraz ile veri düzeltmenin ayrılması, ayrıştırma kaynaklı kalite hatalarının doğrudan kaynağında yakalanmasını ve adayın güvenini sağlar.
 
+### Öne çıkardığımız iki fikir
+- **Bir kelimenin bedeli (E7):** İlandaki “genç” ifadesi ölçüt olsaydı kurulun uygun bulduğu 37 adaydan 15'i hiç görülmeyecekti. Kart, ayrımcı ifadeyi yalnızca yasak bir kelime olarak değil, işverenin kaybı olarak anlatır. Yaş bilgisi kısıtlı tablodan geldiği için kart İK ekranında yer almaz (B7).
+- **İkinci bakış (E3, E4, E5, E7):** İlk 50'nin dışından 3 aday kurayla seçilir ve skoru gösterilmeden incelenir. Böylece sıralamanın kaçırdığı adaylar düzenli olarak kontrol edilir (B7, geri besleme döngüsü).
+
 ## Vazgeçtiğimiz seçenekler
+
+- **Sıralama ekranında en düşük skor filtresi:** Skor sınırı koymak, gizli bir otomatik eleme olurdu. Filtre yalnızca durum, bilgi, beceri, deneyim ve aday numarasına göre çalışır; gizlenen aday sayısı her zaman yazar.
 
 - **Eşik altı otomatik eleme ve toplu ret düğmesi:** İşverenin tarama süresini daha da kısaltabilirdi, ancak yüksek riskli istihdam alanında insan incelemesi olmadan ret vermek hukuken (AB YZ Yasası md. 14, KVKK md. 11) ve etik olarak kabul edilemez bulunduğu için reddedildi.
 - **Adaya sayısal skorunu ve diğer adaylar arasındaki sırasını göstermek:** E6 ekranında ham skor vermek adayda “beni sayısal eşik eledi” algısı yaratır ve anahtar kelime doldurma (gaming) riskini artırır. Bunun yerine sade durum açıklaması, değerlendirilen iş bilgileri ve insan incelemesi/düzeltme yolu tercih edildi.
