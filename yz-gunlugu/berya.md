@@ -1,9 +1,8 @@
 # Yapay Zeka Kullanım Günlüğü: Berya
 
-<!-- En az 3 kayıt; en az biri yapay zekanın yanıldığı bir anı ve bunu nasıl fark ettiğini anlatsın. İşi yaptığın anda yaz, sonradan uydurma. -->
-
 | Tarih | Araç | Ne istedik? | Ne üretti? | Ne yaptık ve ne öğrendik? |
 |---|---|---|---|---|
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
+| 24.12 | Claude Code | Bölüm 6 için kişisel veri / özel nitelikli veri tablosu | Tabloyu üretti; doğum tarihi, medeni durum ve askerlik durumunu "özel nitelikli değil" diye işaretledi, asıl riski özgeçmişin serbest metninde gösterdi | KVKK md. 6'daki sınırlı listeyle tek tek karşılaştırıp doğruladık. Cinsiyetin de listede olmadığını, "cinsel hayat" verisiyle karıştırılmaması gerektiğini fark ettik. Bir verinin ayrımcılık riski taşıması onu özel nitelikli yapmıyor; bunlar iki ayrı soru. |
+| 24.12 | Claude Code | E7 izleme panelinde kayma (PSI) göstergesi | Referans dağılımı uydurdu ve PSI 1,127 çıktı; ayrıca ilanda 5 beceri olmasına rağmen "6+ beceri" diye hep boş kalan bir kova koydu | **Yanıldığı an.** Sayı eşiğin (0,20) beş katıydı, bu yüzden şüphelendik ve sentetik verinin gerçek dağılımına baktık: sapma uydurma referanstan geliyordu, veriden değil. Referansı veriyle tutarlı hâle getirdik, boş kovayı sildik, PSI 0,035'e indi. Öğrendiğimiz: bir izleme göstergesi, karşılaştırdığı referans belgelenmemişse alarm değil gürültü üretiyor. |
+| 24.12 | Claude Code | E7'deki veri kalitesi metriklerini panele koymak | İlk önerisi Bölüm 3'teki değerleri (%21,7, %26,7, %90) ekrana sabit yazmaktı | Reddettik; değerleri `veri.js`'ten canlı hesaplatan koda çevirdik. Üç metrik de Umut'un Bölüm 3'te yazdığı değerlerle birebir aynı çıktı, yani ikisi tutarlı. Sabit yazsaydık veri değiştiğinde panel sessizce yanlış bilgi gösterecekti — kalite panosunun kendisi de bir veri ürünü. |
+| 24.12 | Claude Code | E2 başvuru ekranı için aydınlatma metni | Katmanlı bir metin, iki ayrı veri listesi ve "Aydınlatma metnini okudum" kutusunun altına "bu bir onay değil, metni gördüğünün teyididir" notu | Metni satır satır okuyup Bölüm 6 ile karşılaştırdık: saklama süresi, aktarım ve haklar iki belgede aynı olmalıydı, aynıydı. Rıza ayrımını da kontrol ettik: başvurmak için zorunlu tutulan bir kutu açık rıza sayılamaz, çünkü özgür iradeye dayanmaz. Hukuki dayanağı bu yüzden rızaya değil sözleşme ve meşru menfaate bağladık. |
