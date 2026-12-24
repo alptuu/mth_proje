@@ -12,7 +12,7 @@
 | **İnsan Denetimi Sorumlusu** | İtirazları inceleyen, ilk kararda yer almamış uzman | İtiraz edilen başvurunun yeni kararına |
 | **Hukuk birimi** | Hukuk ve KVKK'dan sorumlu ekip | Karar vermez; hukuki dayanağın yeterli olup olmadığına görüş bildirir |
 
-Veri bilimciler model sahibinin ekibindedir: skor kuralını yazar ve test ederler, ama sonucundan hesap vermezler. **İşveren** matriste yer almaz, çünkü İşKöprüsü'nün iç rolü değildir. Başvuru hakkındaki ilk kararı ve gerekçesini o yazar (E5).
+Veri bilimciler model sahibinin ekibindedir; kuralı yazar, ama sonucundan hesap vermezler. **İşveren** iç rol olmadığı için matriste yoktur; ilk kararı ve gerekçesini o yazar (E5).
 
 ## RACI matrisi
 
@@ -33,7 +33,7 @@ R = işi yapan, A = hesap veren, C = görüşü alınan, I = bilgilendirilen. **
 Tartışmaya en açık dört kararımızın gerekçesi:
 
 - **Skor ağırlığı ile adillik eşiği ayrı satırlardadır.** Ağırlığı değiştiren kişi, o değişikliğin adil olup olmadığını ölçen eşiği de değiştirebilseydi, testi geçmek için eşiği gevşetebilirdi.
-- **Durdurmada hesap veren Risk ve Uyum'dur.** Ürün Müdürü'nün üç aylık takvim hedefi vardır. Teknik kapatmayı emanetçi, kök nedenin düzeltilmesini model sahibinin ekibi yapar. Durdurmak için kimsenin görüşü beklenmez.
+- **Durdurmada hesap veren Risk ve Uyum'dur.** Ürün Müdürü'nün üç aylık takvim hedefi vardır. Emanetçi kapatır, model sahibinin ekibi kök nedeni düzeltir; kimsenin görüşü beklenmez.
 - **İtirazda inceleyen ile hesap veren ayrıdır.** İnsan Denetimi Sorumlusu yeni kararı verir. Ürün Müdürü yanıtın 5 iş günü içinde çıkmasından ve tekrarlayan hataların giderilmesinden hesap verir. Tek tek aday kayıtlarını göremediği için (B6) karara karışamaz.
 - **Denetim tablosuna erişimi de veri sahibi onaylar.** Tabloyu kullanan Risk ve Uyum kendi erişimini kendisi onaylayamaz; veri sahibi ise erişimi onaylar ama tablonun içeriğini göremez.
 
@@ -51,13 +51,12 @@ Tartışmaya en açık dört kararımızın gerekçesi:
 ## Neyi yapmayacağız ve neden?
 
 - **Bir satıra iki hesap veren yazmayacağız.** İki kişi hesap veriyorsa, sorun çıktığında ikisi de diğerini gösterebilir.
-- **Durdurma yetkisini Ürün Müdürü'ne vermeyeceğiz.** Durdurmanın bedelini kendi hedefiyle ödeyecek kişi, kararı geciktirme eğiliminde olur.
 - **“Algoritma öyle hesapladı” yanıtını kabul etmeyeceğiz.** Skor kuralından model sahibi, başvuru kararından onu veren insan hesap verir.
-- **Her işi Risk ve Uyum'a onaylatmayacağız.** Ön koşulu yalnızca adayların sırasını ya da verisini etkileyen dört faaliyete koyduk; her satıra koysaydık darboğaz oluşurdu.
+- **Her işi Risk ve Uyum'a onaylatmayacağız.** Ön koşulu dört faaliyete koyduk; her satıra koysaydık darboğaz oluşurdu.
 
 ## Varsayımlarımız
 
 - Vaka metni yalnızca Ürün Müdürü'nü, veri bilimciyi ve Hukuk birimini anıyor. Diğer rolleri biz tanımladık; küçük bir ekipte bir kişi birden fazla rol üstlenebilir. Risk ve Uyum ile Ürün Müdürü rolleri birleştirilemez.
 - İnsan Denetimi Sorumlusu İşKöprüsü'nde çalışır. İşverenler, itiraz edilen başvurunun bu rol tarafından yeniden karara bağlanmasını paket sözleşmesinde kabul eder.
-- Veri Yönetişim Kurulu veri sahibi, model sahibi, Risk ve Uyum ile Hukuk'tan oluşur; başkanı ürün ekibinden seçilmez. Kurul ve 2 iş günlük uzlaşma süresi bizim önerimizdir.
+- Veri Yönetişim Kurulu veri sahibi, model sahibi, Risk ve Uyum ile Hukuk'tan oluşur; başkanı ürün ekibinden seçilmez. Kurul ve 2 iş günlük süre bizim önerimizdir.
 - Maskeleme sızıntısı gibi güvenlik olaylarındaki roller Bölüm 8'deki olay planında tanımlıdır.

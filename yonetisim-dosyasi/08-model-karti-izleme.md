@@ -4,42 +4,41 @@
 
 | Alan | İçerik |
 |---|---|
-| **Amaç** | Yüksek hacimli iş ilanlarında işverenlere karar desteği sağlamak: başvuruları ilan gereksinimlerine göre şeffaf kurallarla sıralamak ve maskelenmiş özgeçmiş metninden 5 cümlelik özet üretmek. **Sistem karar verici değil, insan gözetimli karar destek aracıdır.** |
-| **Kullanım dışı alanlar** | (1) İnsan onayı olmaksızın **otomatik aday reddi** veya eleme. (2) Kişilik, psikolojik durum veya fotoğraf analizi. (3) Geçmiş 6 yıllık işveren tıklamalarıyla ya da işverenlerin kendi ham verisiyle otomatik yeniden eğitim. (4) Ürünün **“yapay zeka ile tarafsız işe alım”** sloganıyla pazarlanması (kanıtlanamayan iddia). |
-| **Veri** | **Kullanılanlar:** Lakehouse Gold katmanındaki yapısal mesleki alanlar (`beceriler`, `deneyimYil`, `diller`) ve ilan gereksinimleri; MDM ile standartlaştırılmış `okul`/`sirket` alanları yalnızca raporlama içindir (skora girmez). **Dışlananlar:** Fotoğraf, doğum tarihi, medeni durum, askerlik durumu, 6 yıllık ham tıklamalar, platform davranış verisi (giriş sıklığı/hızı). **Prototip verisi:** %100 sentetik, gerçek kişi içermez. |
-| **Metrikler** | **Skorlama yapısı:** Sabit kurallı deterministik model (eğitilmiş ML modeli yoktur; Beceri %60, Deneyim %25, Dil %15). **Özetleme:** Bulut LLM API (PII maskeli girdi, kayıtla karşılaştırma etiketiyle). **Adillik metrikleri:** Ayrımcı etki oranı (**≥ 0,80**, 4/5 kuralı) ve eşit fırsat farkı (**≤ 0,10**); erişimi kısıtlı denetim tablosu üzerinden ölçülür. |
-| **Sınırlamalar** | (1) **Skor–özet ayrımı:** Dil modelinin ürettiği 5 cümlelik özet, sabit kurallı skoru hesaplayan mekanizma değildir; LLM özgeçmişte olmayan bir bilgiyi uydurabilir (halüsinasyon). Bu yüzden E4 ekranında her cümlenin beceri, süre ve dil iddiaları kayıtla karşılaştırılır. Etiket “ekip yönetti” gibi başka iddiaları tanıyamaz; onları insan kontrol eder. Adayın bilgisi düzeltilirse eski özet kaldırılır. (2) **Eksik alan ölçekleme riski:** Eksik alan sıfır sayılmayıp bilinen alanlardan ölçeklendiğinde, örneğin deneyimi bilinmeyen `A-003` adayı bilinen tüm becerileri eşleştiği için 100 puanla üst sıraya çıkabilir; bu durum E3 ve E4'te açık belirsizlik uyarısıyla işaretlenir, tek puan yerine “75–100” gibi bir aralık gösterilir ve karar öncesi adaydan teyit istenir. (3) Eski tarihli veya serbest formatlı PDF/Word özgeçmişlerde metin ayrıştırma kalitesi düşebilir. |
-| **Sahip ve sürüm** | **Sürüm:** `v1.0-governed` (Sabit Kurallı Prototip + Maskeli LLM Özet) · **Risk Sınıfı:** AB Yapay Zeka Yasası Ek III · Yüksek Riskli (İstihdam) · **Model Sahibi:** Ürün Müdürü · **Yanlılık Nedeniyle Durdurma Yetkisi (A):** Risk ve Uyum Sorumlusu (Ürün Müdürü'nün 3 aylık takvim baskısıyla çıkar çatışmasını önlemek için ayrılmıştır). |
+| **Amaç** | Çok başvuru alan ilanlarda başvuruları şeffaf kurallarla sıralamak ve maskelenmiş özgeçmişten beş cümlelik özet üretmek. **Karar verici değil, karar destek aracıdır.** |
+| **Kullanım dışı alanlar** | (1) İnsan onayı olmadan ret ya da eleme. (2) Kişilik, psikolojik durum ya da fotoğraf analizi. (3) Geçmiş tıklamalarla ya da işverenlerin kendi verisiyle eğitim. (4) “Tarafsız işe alım” iddiasıyla pazarlama. |
+| **Veri** | **Kullanılan:** `beceriler`, `deneyimYil`, `diller` ve ilan gereksinimleri. **Dışlanan:** fotoğraf, doğum tarihi, medeni durum, askerlik, tıklama geçmişi, platform davranışı; okul ve şirket adı yalnızca raporlamada. **Prototip verisi** tümüyle sentetiktir. |
+| **Metrikler** | **Skor:** sabit kural (beceri %60, deneyim %25, dil %15). **Adillik:** ayrımcı etki oranı ≥ 0,80 ve eşit fırsat farkı ≤ 0,10. **Özet:** kayıtla uyuşmayan cümle oranı ≤ %5. |
+| **Sınırlamalar** | (1) Özet, skorun gerekçesi değildir ve özgeçmişte olmayan bilgi içerebilir. E4, cümlelerdeki beceri, süre ve dil iddialarını kayıtla karşılaştırır; “ekip yönetti” gibi başka iddiaları tanıyamaz, onları insan kontrol eder. (2) Eksik alan sıfır sayılmadığı için deneyimi bilinmeyen `A-003` üst sıraya çıkabilir; ekranda tek puan yerine “75–100” yazar ve adaydan teyit istenir. (3) Eski ya da serbest biçimli özgeçmişlerde okuma kalitesi düşebilir. |
+| **Sahip ve sürüm** | `v1.0-governed` · Yüksek riskli (Ek III, istihdam) · **Model sahibi:** Ürün Müdürü · **Yanlılıkta durdurma yetkisi (A):** Risk ve Uyum Sorumlusu |
 
 ## Kime, hangi düzeyde açıklama?
 
-Açıklanabilirlik tek tip değildir; her paydaşa yalnızca kararını veya hakkını kullanması için gereken düzeyde, gizlilik sınırları korunarak bilgi verilir.
-
-| Kime? | Ne gösterilir? | Hangi ekranda? |
-|---|---|---|
-| **İşveren (kullanıcı)** | Sabit kurallı skorun faktör kırılımı (beceri/deneyim/dil çubukları ve en etkili 3 faktör), eşleşen ve metinde bulunmayan ilan becerileri, skora **girmeyen** alanların listesi ve gerekçesi, eksik alan varsa belirsizlik uyarısı, skordan bağımsız LLM özetinin her cümlesi için kayıtla karşılaştırma etiketi. *(Adayın demografik/kişisel bilgileri ve diğer adayların verileri gizlenir.)* | E4 (`aday.html`) |
-| **Aday (etkilenen kişi)** | Başvuruda yapay zeka destekli ön eleme kullanıldığına dair açık bildirim, hiçbir adayın otomatik elenmediği güvencesi, başvurunun hangi nesnel ilan kriterlerine göre değerlendirildiğinin sade dille özeti, kişisel verilerinin bulut API öncesi maskelendiği bilgisi, insan incelemesi ve veri düzeltme itiraz akışı (sorumlu rol: İnsan Denetimi Sorumlusu; hesap veren: Ürün Müdürü; SLA: 5 iş günü). *(Ticari sır veya başka aday verisi paylaşılmaz.)* | E6 (`itiraz.html`) |
-| **Denetçi / Yönetim** | Kısıtlı denetim tablosu üzerinden cinsiyet ve yaş grubuna göre ayrımcı etki oranı (≥ 0,80) ve eşit fırsat farkı, veri kalitesi metrikleri (eksik alan, eski özgeçmiş, MDM eşleşme), insan geçersiz kılma (override) ve itiraz oranları, veri/dağılım kayması göstergeleri ve acil durdurma kayıtları. | E7 (`izleme.html`) |
+| Kime? | Ne gösterilir? | Ne gösterilmez? | Ekran |
+|---|---|---|---|
+| **İşveren (kullanıcı)** | Faktör kırılımı, eşleşen ve bulunamayan beceriler, skora girmeyen bilgiler, belirsizlik uyarısı, özet cümlelerinin kayıtla karşılaştırması | Adayın demografik bilgileri | E4 |
+| **Aday (etkilenen kişi)** | Yapay zeka kullanıldığı, kimsenin otomatik elenmediği, hangi bilgilere bakıldığı, kararın gerekçesi, itiraz ve düzeltme yolu | Sayısal skor, diğer adayların bilgileri | E6 |
+| **Denetçi ve yönetim** | Gruplara göre adillik, veri kalitesi, kayma, geçersiz kılma ve itiraz sayıları | Tek tek adayların cinsiyeti ve yaşı | E7 |
 
 ## Kayma ve olay yönetimi
 
-| Ne izleniyor? | Eşik | Ne sıklıkta? | Kim müdahale eder? | Ne yapar? |
+| Ne izleniyor? | Eşik | Ne sıklıkta? | Kim? | Ne yapar? |
 |---|---|---|---|---|
-| **Adillik kayması** (Ayrımcı etki oranı & eşit fırsat farkı) | Ayrımcı etki `< 0,80` veya eşit fırsat farkı `> 0,10` | Haftalık (ilk 3 ay), sonra aylık | **Risk ve Uyum (A)**, Veri Bilimi & Ürün Müdürü (R) | **Ayrımcı etki `< 0,80` ise inceleme başlar:** kök neden (ilan metni, ayrıştırma hatası veya kural ağırlığı) aranır. **Eşit fırsat farkı `> 0,10` ise durdurma yetkisi devreye girer:** ilgili ilanda/genelde AI sıralaması kapatılarak manuel incelemeye geçilir; kök neden giderilmeden yeniden açılmaz (Bölüm 7). |
-| **Girdi veri dağılımı kayması** (Beceri/deneyim dağılımı PSI ve eksik alan oranı) | PSI `> 0,20` veya eksik alan oranı `> %15` | Haftalık | Veri Gözetmeni (R), Veri Platformu Mühendisliği (R) | PDF/Word ayrıştırma hattı ve MDM sözlüğü denetlenir; etkilenen adaylar belirsizlik etiketiyle işaretlenir ve işverenlere teyit uyarısı gösterilir. |
-| **İnsan geçersiz kılma (override) oranı** | Override oranı `> %30` veya sürekli tek yönlü sapma | İki haftada bir | Ürün Müdürü (A), İnsan Denetimi Sorumlusu (R) | İşverenlerin geçersiz kılma gerekçeleri incelenir; kural ağırlıkları veya ilan kriteri eşleştirme mantığı güncellenir (değişiklik RACI onayına tabidir). |
-| **İkinci bakış** (ilk 50 dışından kurayla seçilen 3 adayın sonucu) | En az bir aday görüşmeye çağrılırsa | İki haftada bir | Ürün Müdürü (A), İnsan Denetimi Sorumlusu (R) | Adayın neden geride kaldığı incelenir ve sıralama kuralı gözden geçirilir (değişiklik RACI onayına tabidir). |
-| **LLM özet halüsinasyon / kaynak uyuşmazlığı** | Doğrulanamayan cümle oranı `> %5` veya kullanıcı bildirimi | Haftalık örnekleme + anlık bildirim | Ürün Müdürü (A), Veri Mühendisliği (R) | Bulut LLM istemi (prompt) sıkılaştırılır; sorun sürerse özetleme modülü kapatılır ve yalnızca yapısal skor + ham özgeçmiş gösterilir. |
-| **PII maskeleme sızıntısı / KVKK olayı** | Tek bir maskesiz kişisel veri aktarımı (`> 0` olay) | Gerçek zamanlı (API geçidi) | **Risk ve Uyum (A)**, Bilgi Güvenliği & Hukuk (R) | Bulut LLM API bağlantısı anında kesilir, olay kaydı açılır, bulut sağlayıcıdan silme teyidi alınır ve KVKK ihlal bildirim süreci (72 saat) değerlendirilir. |
+| **Adillik** | Ayrımcı etki `< 0,80` | İlk 3 ay haftalık, sonra aylık | **Risk ve Uyum (A)**, Ürün Müdürü'nün ekibi (R) | İnceleme başlatır: ilan metni, ayrıştırma ve ağırlıklar kontrol edilir. |
+| | Eşit fırsat farkı `> 0,10` | | | Sıralamayı durdurur, elle incelemeye geçilir. Neden giderilmeden açılmaz. |
+| **Girdi dağılımı** | PSI `> 0,20` ya da eksik alan `> %15` | Haftalık | Veri sahibi (A), Gözetmen ve Veri Platformu Mühendisliği (R) | Ayrıştırma hattını ve okul sözlüğünü denetler; etkilenen adaylar işaretlenir. |
+| **Geçersiz kılma oranı** | `> %30` ya da sürekli tek yönde | İki haftada bir | Ürün Müdürü (A), İnsan Denetimi Sorumlusu (R) | Gerekçeleri inceler; kural değişikliği B5'teki koşula bağlıdır. |
+| **İkinci bakış** (E3) | En az bir aday görüşmeye çağrılırsa | İki haftada bir | Ürün Müdürü (A), İnsan Denetimi Sorumlusu (R) | Adayın neden geride kaldığını araştırır. |
+| **Özet hatası** | Uyuşmayan cümle `> %5` ya da bildirim | Haftalık örneklem | Ürün Müdürü (A), Veri Platformu Mühendisliği (R) | İstemi sıkılaştırır; sürerse özeti kapatır. |
+| **Maskeleme sızıntısı** | Tek olay | Gerçek zamanlı | **Risk ve Uyum (A)**, Bilgi Güvenliği ve Hukuk (R) | Bulut bağlantısını keser, olay kaydı açar, silme teyidi alır, 72 saatlik KVKK bildirimini değerlendirir. |
 
 ## Neyi yapmayacağız ve neden?
 
-- **Dil modelinin ürettiği özeti “skorun gerekçesi” gibi sunmayacağız:** Büyük dil modelleri skoru üreten gerçek faktörleri değil, akla yatkın görünen metinleri yazar (post-hoc gerekçelendirme riski). Skor kırılımı ve LLM özeti E4 ekranında bilinçli olarak ayrı panellerde ve uyarı notuyla sunulur.
-- **Üç aylık lansman baskısıyla yanlılık durdurma yetkisini Ürün Müdürüne bırakmayacağız:** Takvim ve gelir hedefi olan Ürün Müdürü ile uyum hedefi arasında çıkar çatışması oluşur; durdurma yetkisi bağımsız olarak Risk ve Uyum'dadır.
-- **Modeli kendi kendine öğrenen (online learning) biçimde canlı tıklamalara bağlamayacağız:** İşveren tıklamalarından otomatik güncelleme, önyargıların denetimsiz biçimde hızla büyümesine (feedback loop) yol açar.
+- **Özeti “skorun gerekçesi” gibi sunmayacağız.** Dil modeli gerçek nedeni değil, akla yatkın bir metni yazar. İkisi E4'te ayrı kartlardadır.
+- **Modeli canlı tıklamalardan öğrenir hâle getirmeyeceğiz.** Önyargı denetimsiz büyür.
+- **Düzeltilen adayda eski özeti göstermeyeceğiz.** Artık yanlış olan bir bilgiye dayanır.
 
 ## Varsayımlarımız
 
-- İlk sürümde sabit kurallı skorlama kullanılır; ileride makine öğrenmesi modeline geçilirse bu model kartı ve eşikler sıfırdan güncellenerek Risk ve Uyum onayından geçirilir.
-- Eksik alanlı adaylar (`A-003` örneği gibi) sıfır puanla cezalandırılmak yerine bilinen alanlardan ölçeklenip belirsizlik uyarısıyla işaretlenir; grup kararıyla istenirse ayrı bir “Eksik Bilgili Başvurular” sekmesine alınabilir.
-- Denetçi panelindeki (E7) adillik hesaplamaları yalnızca en az 30 başvuruluk istatistiksel anlamlılık eşiğine ulaşan ilanlarda raporlanır; küçük örneklemlerde yanıltıcı alarm üretilmez. Panelde önce ilan seçilir ve ilanlar birleştirilmez: herkesin ilk 50'ye girdiği küçük ilanlar oranı yapay olarak iyileştirirdi.
+- Eğitilmiş bir modele geçilirse bu kart ve eşikler yeniden yazılır, Risk ve Uyum'un olumlu görüşü alınır.
+- Bilgisi eksik adaylar aynı listede uyarıyla gösterilir; ayrı bir sekmeye alınmaları ileride değerlendirilebilir.
+- Adillik yalnızca en az 30 başvurulu ilanlarda raporlanır ve ilanlar birleştirilmez: herkesin ilk 50'ye girdiği küçük ilanlar oranı olduğundan iyi gösterirdi.

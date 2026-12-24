@@ -2,13 +2,13 @@
 
 ## En kritik üç kalite boyutu ve nedeni
 
-Veri tek başına “iyi” ya da “kötü” değildir. Burada sorumuz şu: Bu veri, bir adayın inceleme sırasını belirlemeye yetecek kadar iyi mi?
+Sorumuz şu: Bu veri, bir adayın inceleme sırasını belirlemeye yetecek kadar iyi mi?
 
-1. **Bütünlük:** Özgeçmişler serbest biçimli olduğu için deneyim ya da dil bilgisi okunamayabilir. Bu alana sıfır yazarsak adayı özgeçmişinin biçimi yüzünden cezalandırırız. Boş bırakıp skoru kalan alanlardan hesaplarsak bu kez skor olduğundan yüksek çıkabilir: Deneyimi bilinmeyen `A-003` bu yüzden sıralamaya 100 puanla giriyor. Ekranda tek puan yerine “75–100” aralığını gösteriyoruz: deneyimi hiç yoksa 75, yeterliyse 100. İki durumda da eksikliği ölçmek ve göstermek zorundayız.
+1. **Bütünlük:** Özgeçmişler serbest biçimli olduğu için deneyim ya da dil bilgisi okunamayabilir. Bu alana sıfır yazarsak adayı özgeçmişinin biçimi yüzünden cezalandırırız. Boş bırakıp skoru kalan alanlardan hesaplarsak bu kez skor olduğundan yüksek çıkabilir: Deneyimi bilinmeyen `A-003` bu yüzden sıralamaya 100 puanla giriyor. Bu yüzden ekranda “75–100” aralığını gösteriyoruz: deneyimi hiç yoksa 75, yeterliyse 100.
 2. **Doğruluk:** “2019–2023” aralığını 4 yerine 14 yıl okuyan bir ayrıştırıcı geçerli görünen yanlış bir değer üretir. Biçim kuralları bunu yakalayamaz; özgeçmişin aslına bakmak gerekir.
 3. **Güncellik:** İki yıl önceki özgeçmiş, adayın bugünkü becerilerini göstermeyebilir.
 
-Tutarlılık da önemlidir (“ODTÜ”, “METU”, “Orta Doğu Teknik Üniv.”), ama okul adı skora girmediği için sıralamayı bozmaz. Bu nedenle ilk üçe almadık, yine de ölçüyoruz.
+Tutarlılığı (“ODTÜ”, “METU”) ilk üçe almadık: okul adı skora girmediği için sıralamayı bozmaz.
 
 ## Metrik tablosu
 
@@ -26,12 +26,12 @@ Eşikleri veri sahibi (İşe Alım Ürün Direktörü) onaylar; mühendislik öl
 
 **Eşikleri neden böyle seçtik?**
 
-- **%15 eksik alan:** Bölüm 8'deki kayma eşiğiyle aynıdır. Daha yüksek bir oranda işveren uyarıyı olağan sayıp görmezden gelebilir.
-- **10 puan grup farkı:** Ortalama oran, eksikliğin tek bir grupta toplandığını gizler. “Kaç kayıt eksik?” kadar “Kimin kaydı eksik?” sorusu da önemlidir.
-- **90 gün:** İş sözlüğündeki “aktif aday” tanımıyla aynıdır (Bölüm 4). Sonucu yalnızca bir uyarı olduğu için kısa tutmanın adaya zararı düşüktür.
+- **%15 eksik alan:** Bölüm 8'deki kayma eşiğiyle aynıdır. Daha yükseğinde işveren uyarıyı olağan sayabilir.
+- **10 puan grup farkı:** Ortalama oran, eksikliğin tek bir grupta toplandığını gizler.
+- **90 gün:** İş sözlüğündeki “aktif aday” tanımıyla aynıdır (Bölüm 4).
 - **0 mükerrer:** İlk listede 50 yer var. İki kez görünen aday, bir başkasının yerini alır.
 
-Prototipte dört eşiğin aşılması bir hata değildir: Eksik ve eski kayıtları, uyarıların çalıştığını göstermek için veriye bilerek koyduk. Gerçek üründe bu değerlerle canlıya geçilmez. Eksikliğin kadınlarda yoğunlaşması ise bilerek kurgulanmadı, rastgele üretimden çıktı.
+Prototipte dört eşiğin aşılması bir hata değildir: Eksik ve eski kayıtları, uyarıların çalıştığını göstermek için veriye bilerek koyduk. Eksikliğin kadınlarda yoğunlaşması ise rastgele üretimden çıktı. Gerçek üründe bu değerlerle canlıya geçilmez.
 
 ## Kaynağında mı, akışta mı düzeltilecek?
 
