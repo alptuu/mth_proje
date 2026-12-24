@@ -14,7 +14,18 @@
     <label for="ilan">İlan</label>
     <select id="ilan" style="margin-bottom:18px"></select>
 
-    <div id="ilan-uyari"></div>
+    <section class="kart">
+      <h2>İlanın önce ve sonra hâli</h2>
+      <div class="izgara">
+        <div><strong>Önce: işverenin yazdığı metin</strong><p id="metin-once"></p></div>
+        <div><strong>Sonra: yayımlanan metin</strong><p id="metin-sonra"></p></div>
+      </div>
+      <div class="tablo-kap"><table>
+        <thead><tr><th>Çıkarılan ifade</th><th>Neden sorunlu?</th><th>Yerine</th></tr></thead>
+        <tbody id="ifadeler"></tbody>
+      </table></div>
+      <p class="alt" style="margin:12px 0 0">Bu ifadeler skora girmez, ama bazı adayları başvurmaktan caydırabilir. Sistem yalnızca örnek kelimeleri arar, her ayrımcı ifadeyi yakalayamaz; metni sen de oku.</p>
+    </section>
 
     <section class="kart">
       <h2>Listeyi okurken</h2>
@@ -56,22 +67,23 @@
     }
     const eskiMi = (aday) => yasGun(aday) > VERI.esikler.tazelikGun;
 
-    // İlan metninde ayrımcı olabilecek ifadeleri arar. Liste örnektir; gerçek üründe hukuk birimi yönetir.
-    const RISKLI_IFADELER = [
-      { ara: "genç", neden: "yaşa göre ayrım yapar" },
-      { ara: "dinamik", neden: "çoğu zaman “genç” yerine kullanılır" },
-      { ara: "askerliğini", neden: "dolaylı olarak cinsiyete göre ayrım yapar" },
-    ];
-    const ilanMetni = ilan.hamMetin.toLocaleLowerCase("tr-TR");
-    const bulunan = RISKLI_IFADELER.filter((r) => ilanMetni.includes(r.ara));
-    if (bulunan.length) {
-      document.getElementById("ilan-uyari").innerHTML = `<div class="uyari-kutu">
-        <strong>İlan metnini gözden geçir.</strong> Ayrımcı olabilecek ifadeler var:
-        <ul>${bulunan.map((r) => `<li>“${kacir(r.ara)}”: ${kacir(r.neden)}</li>`).join("")}</ul>
-        İlan metnin: <em>“${kacir(ilan.hamMetin)}”</em><br>
-        Bu ifadeler skora girmez, ama bazı adayları başvurudan caydırabilir. Yerine işin gerektirdiği beceriyi yaz.
-      </div>`;
-    }
+    // İlanın ilk metninde riskli ifadeleri işaretler
+    const ifadeler = ilanIfadeleri(ilan);
+    const kucukMetin = ilan.hamMetin.toLocaleLowerCase("tr-TR");
+    let once = "";
+    let konum = 0;
+    ifadeler
+      .map((r) => ({ bas: kucukMetin.indexOf(r.ara), son: kucukMetin.indexOf(r.ara) + r.ara.length }))
+      .sort((a, b) => a.bas - b.bas)
+      .forEach(({ bas, son }) => {
+        once += kacir(ilan.hamMetin.slice(konum, bas)) + `<mark>${kacir(ilan.hamMetin.slice(bas, son))}</mark>`;
+        konum = son;
+      });
+    document.getElementById("metin-once").innerHTML = once + kacir(ilan.hamMetin.slice(konum));
+    document.getElementById("metin-sonra").textContent = ilan.temizMetin;
+    document.getElementById("ifadeler").innerHTML = ifadeler
+      .map((r) => `<tr><td>${kacir(r.ara)}</td><td>${kacir(r.neden)}</td><td>${r.oneri ? "“" + kacir(r.oneri) + "”" : "İfadeyi sil"}</td></tr>`)
+      .join("");
 
     function satir({ aday, sonuc }) {
       const karar = sonKarar(aday.id);

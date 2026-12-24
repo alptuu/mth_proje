@@ -28,6 +28,12 @@
     <label for="ilan" style="margin-top:0">Hangi ilana başvuruyorsun?</label>
     <select id="ilan" style="margin-bottom:18px"></select>
 
+    <section class="kart">
+      <h2 id="ilan-baslik"></h2>
+      <p id="ilan-metni"></p>
+      <p class="alt" id="ilan-notu" style="margin:0"></p>
+    </section>
+
     <section class="kart" aria-labelledby="aydinlatma-baslik">
       <h2 id="aydinlatma-baslik">Verilerin nasıl kullanılacak?</h2>
       <p>
@@ -153,6 +159,12 @@
   <script src="ortak/kabuk.js"></script>
   <script>
     const ilan = ilanSecici(document.getElementById("ilan"));
+    document.getElementById("ilan-baslik").textContent = ilan.baslik;
+    document.getElementById("ilan-metni").textContent = ilan.temizMetin;
+    const konular = [...new Set(ilanIfadeleri(ilan).map((r) => r.konu))];
+    document.getElementById("ilan-notu").textContent = konular.length
+      ? `Bu ilandan ${konular.join(" ve ")} ile ilgili ifadeler çıkarıldı. Bu bilgiler sıralamaya girmez.`
+      : "";
     document.getElementById("dil-adi").textContent = `${ilan.dil} biliyorum`;
     document.getElementById("beceriler").innerHTML = ilan.beceriler
       .map((b) => `<label class="secim"><input type="checkbox" name="beceri" value="${kacir(b)}"> ${kacir(b)}</label>`)

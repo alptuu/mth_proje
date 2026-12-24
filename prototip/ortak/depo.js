@@ -38,6 +38,12 @@ function adayinIlani(aday) {
   return ilanBul(aday.ilanId || "ILN-01");
 }
 
+// İlanın ilk metninde geçen riskli ifadeler
+function ilanIfadeleri(ilan) {
+  const metin = ilan.hamMetin.toLocaleLowerCase("tr-TR");
+  return VERI.riskliIfadeler.filter((r) => metin.includes(r.ara));
+}
+
 function ilanAdaylari(ilanId) {
   return tumAdaylar().filter((a) => adayinIlani(a).id === ilanId);
 }

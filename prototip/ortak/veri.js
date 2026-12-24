@@ -13,6 +13,7 @@ const VERI = {
       enAzDeneyim: 3,
       dil: "İngilizce",
       hamMetin: "Genç ve dinamik ekibimize SQL ve Python bilen, en az 3 yıl deneyimli veri analisti arıyoruz.",
+      temizMetin: "Yoğun tempoda birden çok işi takip edebilen, SQL ve Python bilen, en az 3 yıl deneyimli veri analisti arıyoruz.",
     },
     {
       id: "ILN-02",
@@ -21,6 +22,7 @@ const VERI = {
       enAzDeneyim: 1,
       dil: "Almanca",
       hamMetin: "Prezentabl bayan müşteri destek uzmanı arıyoruz. CRM bilen, Almanca konuşan.",
+      temizMetin: "Müşteriyle açık ve saygılı iletişim kurabilen müşteri destek uzmanı arıyoruz. CRM bilen, Almanca konuşan.",
     },
     {
       id: "ILN-03",
@@ -29,7 +31,19 @@ const VERI = {
       enAzDeneyim: 5,
       dil: "İngilizce",
       hamMetin: "Askerliğini tamamlamış, 35 yaşını aşmamış, SAP bilen depo sorumlusu arıyoruz.",
+      temizMetin: "En az 5 yıl deneyimli, SAP bilen depo sorumlusu arıyoruz.",
     },
+  ],
+
+  // İlan metninde aranan ayrımcı ifadeler (küçük harfle). Liste örnektir; gerçek üründe hukuk birimi yönetir.
+  // hamMetin yalnızca İK ekranında görünür, adaya temizMetin gösterilir.
+  riskliIfadeler: [
+    { ara: "genç", konu: "yaş", neden: "Yaşa göre ayrım", oneri: "Yoğun tempoda birden çok işi takip edebilen" },
+    { ara: "dinamik", konu: "yaş", neden: "Yaşa göre ayrım: çoğu zaman “genç” yerine kullanılır", oneri: "Yoğun tempoda birden çok işi takip edebilen" },
+    { ara: "bayan", konu: "cinsiyet", neden: "Cinsiyete göre ayrım", oneri: null },
+    { ara: "prezentabl", konu: "dış görünüş", neden: "Dış görünüşe göre ayrım", oneri: "Müşteriyle açık ve saygılı iletişim kurabilen" },
+    { ara: "askerliğini tamamlamış", konu: "cinsiyet", neden: "Dolaylı olarak cinsiyete göre ayrım", oneri: null },
+    { ara: "35 yaşını aşmamış", konu: "yaş", neden: "Yaşa göre ayrım", oneri: "En az 5 yıl deneyimli" },
   ],
 
   // Veri kalitesi eşikleri (B3 ile aynı). E3 ve E7 buradan okur; değişirse B3 de güncellenir.
