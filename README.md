@@ -46,6 +46,7 @@ Görevler ve git adımları: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md)
 
 Eğitilmiş bir model yok. `prototip/ortak/skor.js` sabit kurallarla puan verir: beceri eşleşmesi 60, deneyim 25, dil 15.
 Bilinmeyen bir alan sıfır sayılmaz; skor bilinen faktörlerden hesaplanır ve “bilgi eksik” olarak işaretlenir.
+Bu durumda ekranda tek puan yerine aralık yazar (örneğin `A-003` için 75–100); sıralama yine bilinen faktörlerden hesaplanan skora göre yapılır.
 Yapay zeka özetleri de önceden yazılmış sahte (mock) metinlerdir; hiçbir veri dışarı gönderilmez.
 
 ## Sentetik veri

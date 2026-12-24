@@ -4,7 +4,7 @@
 
 Veri tek başına “iyi” ya da “kötü” değildir. Burada sorumuz şu: Bu veri, bir adayın inceleme sırasını belirlemeye yetecek kadar iyi mi?
 
-1. **Bütünlük:** Özgeçmişler serbest biçimli olduğu için deneyim ya da dil bilgisi okunamayabilir. Bu alana sıfır yazarsak adayı özgeçmişinin biçimi yüzünden cezalandırırız. Boş bırakıp skoru kalan alanlardan hesaplarsak bu kez skor olduğundan yüksek çıkabilir: Deneyimi bilinmeyen `A-003` bu yüzden 100 puan alıyor. İki durumda da eksikliği ölçmek ve göstermek zorundayız.
+1. **Bütünlük:** Özgeçmişler serbest biçimli olduğu için deneyim ya da dil bilgisi okunamayabilir. Bu alana sıfır yazarsak adayı özgeçmişinin biçimi yüzünden cezalandırırız. Boş bırakıp skoru kalan alanlardan hesaplarsak bu kez skor olduğundan yüksek çıkabilir: Deneyimi bilinmeyen `A-003` bu yüzden sıralamaya 100 puanla giriyor. Ekranda tek puan yerine “75–100” aralığını gösteriyoruz: deneyimi hiç yoksa 75, yeterliyse 100. İki durumda da eksikliği ölçmek ve göstermek zorundayız.
 2. **Doğruluk:** “2019–2023” aralığını 4 yerine 14 yıl okuyan bir ayrıştırıcı geçerli görünen yanlış bir değer üretir. Biçim kuralları bunu yakalayamaz; özgeçmişin aslına bakmak gerekir.
 3. **Güncellik:** İki yıl önceki özgeçmiş, adayın bugünkü becerilerini göstermeyebilir.
 
