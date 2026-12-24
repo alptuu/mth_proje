@@ -2,7 +2,7 @@
 
 ## Etiket tanımı ve taşıyabileceği hatalar
 
-İlk sürümde eğitilmiş bir model yok: skor, ağırlıkları insanın belirlediği sabit bir kuraldır (beceri %60, deneyim %25, dil %15). Bu, etiket sorusunu ortadan kaldırmaz, yalnızca yerini değiştirir. **Sabit kuralda etiket, ağırlıkları seçen kişinin "iyi aday" tanımıdır** ve yazılı değilse kimse onu sorgulayamaz. Bu yüzden ağırlıklar model kartına yazılır (B8), ilan bazında değiştirilemez ve değişiklik Risk ve Uyum onayına tabidir.
+İlk sürümde eğitilmiş bir model yok: skor, ağırlıkları insanın belirlediği sabit bir kuraldır (beceri %60, deneyim %25, dil %15). Bu, etiket sorusunu ortadan kaldırmaz, yalnızca yerini değiştirir. **Sabit kuralda etiket, ağırlıkları seçen kişinin "iyi aday" tanımıdır** ve yazılı değilse kimse onu sorgulayamaz. Bu yüzden ağırlıklar model kartına yazılır (B8), ilan bazında değiştirilemez ve Risk ve Uyum'un yazılı olumlu görüşü olmadan değiştirilemez (B5).
 
 Veri bilimcinin önerdiği etiket — altı yıllık "mülakata çağır / ele" tıklamaları — **reddedildi.** Gerekçeleri:
 
@@ -44,6 +44,7 @@ Cinsiyet kolonunu silmek yanlılığı silmez, yalnızca görünmez kılar (H9 s
 | **Özgeçmiş formatı ve kaynağı** (taranmış PDF, eski Word, platform formu) | Yaş, dijital erişim | Skora girmez; yalnızca kalite metriği olarak izlenir. Ayrıştırma başarısı formata göre ölçülür |
 | **Fotoğraf** | Irk, etnik köken, yaş, cinsiyet, inanç | Hiç işlenmez (B6) |
 | **İlan metnindeki ifadeler** ("genç ve dinamik", "35 yaşını aşmamış", "bayan", "prezentabl", "askerliğini tamamlamış") | Yaş, cinsiyet, dış görünüş | Ölçüte çevrilmez. İlan taranır, işverene uyarı gösterilir (E3); ifade kaldırılmazsa ilan yapay zeka desteği olmadan yayımlanır |
+| **Karar gerekçesindeki ifadeler** ("genç", "evli") | Yaş, cinsiyet, aile durumu | Yanlılık yalnızca skordan değil, kararı yazan insandan da gelir. E5 uyarır ve uyarıyı kayda geçirir; kelime aradığı için dolaylı ifadeleri kaçırabilir |
 | **Platform davranışı** (giriş sıklığı, başvuru hızı) | Cihaz, internet erişimi, gelir | Hiç toplanmaz (B2) |
 
 **Bir kelimenin bedeli:** ILN-01 ilanındaki "genç" ifadesi ölçüt olsaydı 35 yaş ve üstü 27 aday hiç görülmeyecekti; kurul bu kişilerin 15'ini uygun bulmuştu (E7, sentetik veri, "genç" 35 yaş altı varsayıldı).

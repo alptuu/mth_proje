@@ -24,7 +24,7 @@ Veri nesnesi: **`aday_basvuru_ozellik_seti`** (Lakehouse Gold katmanı · Akıll
 | 3 | **KPI ilişkisi** | İK uzmanının ilk tarama süresinde azalma, aday itiraz yanıt süresi (SLA ≤ 5 iş günü), adillik eşiği (ayrımcı etki oranı ≥ 0,80) ve veri tazeliği (başvurudan skora ≤ 60 dk). |
 | 4 | **Kullanım amacı (ve yasak kullanım)** | **İzinli kullanım:** İlan bazlı sabit kurallı uygunluk skoru üretimi ve maskelenmiş metinden 5 cümlelik özet oluşturulması. **Yasak kullanım:** İnsan onayı olmadan otomatik aday reddi; 6 yıllık geçmiş tıklamalarla veya işverenlerin kendi ham verisiyle model eğitimi; fotoğraf, doğum tarihi, medeni durum, askerlik durumu ve davranış hızının modele verilmesi; “tarafsız işe alım” pazarlama iddiası. |
 | 5 | **Erişim seviyesi** | **Gizli / Rol Tabanlı (RBAC).** Skor motoru yalnızca mesleki alanları okur; ham kimlik bilgileri ayrı kasada, cinsiyet ve yaş grubu ise yalnızca E7 adillik ölçümü için ayrı ve erişimi kısıtlı `denetim_adillik_tablosu` içinde tutulur. |
-| 6 | **Soyağacı** | Kaynak (`PDF/Word özgeçmiş`, `Platform formu`, `İlan metni`) → Ayrıştırma ve PII Maskeleme → Lakehouse Bronze/Silver → MDM Standardizasyon (`okul_id`, `sirket_id`) → Gold (`aday_basvuru_ozellik_seti`) → Sabit Kurallı Skorlama + Maskeli Bulut LLM Özet → E3/E4 Ekranları → E5 İnsan Kararı / E6 Aday İtirazı. |
+| 6 | **Soyağacı** | Kaynak (`PDF/Word özgeçmiş`, `Platform formu`, `İlan metni`) → Ayrıştırma ve PII Maskeleme → Lakehouse Bronze/Silver → MDM Standardizasyon (`okul_id`, `sirket_id`) → Gold (`aday_basvuru_ozellik_seti`) → Sabit Kurallı Skorlama + Maskeli Bulut LLM Özet → E3/E4 Ekranları → E5 İnsan Kararı / E6 Aday İtirazı → onaylanan düzeltme Gold katmanına döner; eski değer düzeltme kaydında kalır. |
 | 7 | **Kalite SLA'sı** | **Tazelik:** Başvurudan en geç 60 dk içinde Gold katmanda. **Standardizasyon:** Okul/şirket MDM eşleşme oranı ≥ %95. **Eksik veri kuralı:** Bilinmeyen alanlar `null` olarak saklanır, asla `0` yapılmaz. **PII maskeleme başarısı:** Bulut API öncesi ≥ %99,5 (ihlalde gönderim durdurulur). **Kesinti bildirim süresi:** 4 saat içinde Veri Gözetmeni ve Ürün Müdürüne uyarı. |
 | 8 | **Yapay zeka kullanım durumu** | **AB Yapay Zeka Yasası Ek III · Yüksek Riskli (İstihdam).** Skorlama modülü sabit kurallı ve deterministiktir; büyük dil modeli yalnızca maskelenmiş metin üzerinden özet üretir ve bulut sağlayıcısı ile sıfır veri saklama (zero-retention) sözleşmesi altındadır. |
 
@@ -72,6 +72,7 @@ flowchart LR
     E3E4 --> E5
     E5 --> E6
     E6 -->|"İnsan incelemesi / veri düzeltme"| E5
+    E5 -->|"Onaylanan düzeltme: skor yeniden hesaplanır"| GOLD
     E5 --> E7
     DEN --> E7
 ```

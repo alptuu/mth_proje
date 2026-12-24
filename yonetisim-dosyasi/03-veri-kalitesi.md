@@ -37,7 +37,7 @@ Prototipte dört eşiğin aşılması bir hata değildir: Eksik ve eski kayıtla
 
 | Sorun | Nerede düzeltilir? | Neden? |
 |---|---|---|
-| Deneyim ya da dil alanının boş kalması | **Kaynağında:** Aday, başvuru sırasında okunan bilgileri görüp tamamlar. | Doğru değeri yalnızca aday bilir; akışta tahmin etmek veri uydurmaktır. |
+| Deneyim ya da dil alanının boş kalması | **Kaynağında:** Aday, başvuru sırasında okunan bilgileri görüp tamamlar; sonradan fark ederse düzeltme ister (E6), onaylanınca skor yeniden hesaplanır (E5). | Doğru değeri yalnızca aday bilir; akışta tahmin etmek veri uydurmaktır. |
 | Eski özgeçmiş | **Kaynağında:** Adaya güncelleme hatırlatması gider. | Eski bilgi temizlenerek güncellenemez. |
 | İlandaki “genç ve dinamik” gibi ifadeler | **Kaynağında:** İşveren ilanı yazarken uyarılır. | İlan yayımlandıktan sonra düzeltmek, başvurmaktan vazgeçen adayı geri getirmez. |
 | Farklı okul yazımları | **İkisi birden:** Eski kayıtlar akışta ana veriyle eşleştirilir, formda listeden seçim sunulur. | Milyonlarca eski kaydı adaylara düzelttiremeyiz, ama yenisini önleyebiliriz. |

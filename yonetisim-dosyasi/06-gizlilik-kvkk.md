@@ -12,7 +12,7 @@
 | **Özgeçmiş serbest metni** | Evet | **Evet, içerebilir** | Asıl risk burada. Aday kendi yazdığı metinde sağlık durumu ve engellilik, sendika ya da dernek üyeliği, din, siyasi düşünce veya adli sicil bilgisi verebilir. Hiçbiri sorulmaz, ama gelebilir. |
 | **Okul ve şirket adları** | Evet | Hayır | Tek başına kimlik vermez; birkaç alanla birleşince adayı belirlenebilir kılar. Gelir düzeyi ve çevre bilgisi taşıyabildiği için skora girmez (B2). |
 | **Cinsiyet ve yaş grubu (denetim tablosu)** | Evet | **Hayır** | Cinsiyet md. 6 listesinde değildir; cinsel hayat verisiyle karıştırılmamalıdır. Yalnızca adillik ölçümü için, erişimi kısıtlı ayrı tabloda tutulur (B7, E7). |
-| **Karar, gerekçe ve itiraz kayıtları** | Evet | Hayır | İşverenin kararı ve adayın itirazı adayla ilişkilendirilebilir. Değiştirilemez biçimde saklanır (B8). |
+| **Karar, gerekçe, itiraz ve düzeltme kayıtları** | Evet | Hayır, ama gerekçe **içerebilir** | Adayla ilişkilendirilebilir ve değiştirilemez biçimde saklanır (B8). Düzeltmede eski değer de durur. Gerekçe serbest metin olduğu için işveren sağlık ya da üyelik bilgisi yazabilir; E5 bu ifadelerde uyarır. |
 
 Platform davranış verisi (giriş sıklığı, başvuru hızı) kişisel veridir, ama B2'de hiç kullanılmamaya karar verildiği için bu bölümün kapsamı dışındadır: işlenmeyen veri için önlem tasarlanmaz.
 
@@ -38,7 +38,7 @@ Yalnızca RBAC yetmiyor. 25 bin işveren var ve her biri "işveren" rolünde; ro
 | Rol | Neye erişir? | Öznitelik kuralı (ABAC) |
 |---|---|---|
 | İşveren / İK kullanıcısı | Maskelenmiş aday kaydı, skor, faktör kırılımı, özet | Yalnızca kendi şirketinin açtığı ilana başvurmuş adaylar. İletişim bilgisi, ancak "görüşmeye çağır" kararı verildikten sonra açılır. |
-| İnsan Denetimi Sorumlusu | İtiraz dosyası, karar kaydı, adayın kendi verisi | Yalnızca kendisine atanmış açık itirazlar, itiraz kapandıktan sonra erişim düşer. |
+| İnsan Denetimi Sorumlusu | İtiraz dosyası, karar kaydı, adayın kendi verisi; düzeltmeyi yalnızca bu rol onaylar | Yalnızca kendisine atanmış açık itirazlar, itiraz kapandıktan sonra erişim düşer. |
 | Risk ve Uyum Sorumlusu | Denetim tablosu (cinsiyet, yaş grubu), adillik metrikleri | Yalnızca toplulaştırılmış görünüm; tek bir adayın cinsiyetini sorgulayamaz. |
 | Veri Mühendisliği (emanetçi) | Bronze ve Silver katmanı, hatlar | Üretim verisinde okuma; içeriği ekranda görüntüleme yetkisi yok, iş çalıştırma yetkisi var. |
 | Ürün Müdürü (model sahibi) | Toplu metrikler, model kaydı, karar istatistikleri | Tek tek aday kaydına erişimi yok. |
@@ -58,7 +58,7 @@ Her erişim kaydedilir; denetim tablosuna yapılan her sorgu ayrıca Risk ve Uyu
 
 **Aydınlatma (md. 10).** Başvuru ekranında (E2) katmanlı aydınlatma yapılır: önce kısa ve sade bir özet (hangi veri, hangi amaç, ne kadar süre, kime aktarılıyor, hangi haklar), ardından ayrıntılı metne bağlantı. "Okudum" kutusu bir bilgilendirme teyididir, **açık rıza değildir**; ikisi aynı kutuda toplanmaz. Aday ayrıca sıralamanın yapay zeka desteğiyle oluştuğunu ve kararı bir insanın verdiğini aynı ekranda görür (AI Act md. 50).
 
-**Saklama.** Karar, gerekçe ve itiraz kayıtları, itiraz hakkının kullanılabilmesi ve denetim için **24 ay** saklanır (AI Act md. 26 en az 6 ay ister; itiraz ve uyuşmazlık süreleri için bunu uzun tuttuk). Ham özgeçmiş dosyası aday profilini sildiğinde silinir. Lakehouse sürümlü olduğu için silme işi yalnızca güncel tabloyu değil, eski sürümleri ve denetim tablosundaki satırı da kapsar (B2'de bedeli yazıldı); silme talebi kapandığında hangi katmanlardan silindiği kayda geçer.
+**Saklama.** Karar, gerekçe, itiraz ve düzeltme kayıtları, itiraz hakkının kullanılabilmesi ve denetim için **24 ay** saklanır (AI Act md. 26 en az 6 ay ister; itiraz ve uyuşmazlık süreleri için bunu uzun tuttuk). Ham özgeçmiş dosyası aday profilini sildiğinde silinir. Lakehouse sürümlü olduğu için silme işi yalnızca güncel tabloyu değil, eski sürümleri ve denetim tablosundaki satırı da kapsar (B2'de bedeli yazıldı); silme talebi kapandığında hangi katmanlardan silindiği kayda geçer.
 
 ## Neyi yapmayacağız ve neden?
 
