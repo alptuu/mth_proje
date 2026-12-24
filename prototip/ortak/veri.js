@@ -13,6 +13,14 @@ const VERI = {
     hamMetin: "Genç ve dinamik ekibimize SQL ve Python bilen, en az 3 yıl deneyimli veri analisti arıyoruz.",
   },
 
+  // Veri kalitesi eşikleri (B3 ile aynı). E3 ve E7 buradan okur; değişirse B3 de güncellenir.
+  esikler: {
+    tazelikGun: 90, // özgeçmiş bundan eskiyse "eski" sayılır
+    eskiOzgecmisOrani: 0.2, // en fazla
+    eksikAlanOrani: 0.15, // en fazla
+    okulEslesmeOrani: 0.95, // en az
+  },
+
   // deneyimYil: null = "bilinmiyor". Bilinmeyeni 0 yazmıyoruz; 0 "deneyimi yok" demektir.
   // okulHam: adayın yazdığı değer, okul: ana veriyle (MDM) eşleşmiş değer.
   adaylar: [

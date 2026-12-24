@@ -11,16 +11,16 @@
     <h1>Başvuru sıralaması</h1>
     <p class="alt">İlan: Veri Analisti. Adaylar takma adla gösterilir.</p>
 
-    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
-    <details class="gorev" open>
-      <summary>E3 · Sahibi: Umut · Yönetişim öğesi: 6 (belirsizlik) ve 8 (veri kaynağı ve tazelik)</summary>
+    <div id="ilan-uyari"></div>
+
+    <section class="kart">
+      <h2>Listeyi okurken</h2>
       <ul>
-        <li>Aday sayısını 60'a çıkar; ikinci listenin dolduğunu kontrol et.</li>
-        <li>Eski tarihli özgeçmişleri uyarıyla işaretle (eşik B3'teki güncellik metriğiyle aynı olmalı).</li>
-        <li>İlandaki “genç ve dinamik” ifadesi için işverene uyarı göster (<code>VERI.ilan.hamMetin</code>).</li>
-        <li>“Bilgi eksik” ne demek, işveren ne yapmalı? Kısa bir açıklama ekle.</li>
+        <li><strong>Bilgi eksik:</strong> Adayın deneyim ya da dil bilgisi okunamadı. Skor yalnızca bilinen alanlardan hesaplandı, bu yüzden olduğundan yüksek ya da düşük olabilir. Karar vermeden önce eksik bilgiyi adaydan iste; eksikliği olumsuz karar nedeni sayma.</li>
+        <li><strong>Eski bilgi:</strong> Özgeçmiş <span id="tazelik-esik"></span> günden uzun süredir güncellenmemiş. Skoru düşürmez; adaydan güncel bilgi iste.</li>
       </ul>
-    </details>
+      <p id="ozet" style="margin-bottom:0"></p>
+    </section>
 
     <section class="kart">
       <h2>Öncelikli inceleme listesi</h2>
@@ -44,6 +44,29 @@
   <script src="ortak/depo.js"></script>
   <script src="ortak/kabuk.js"></script>
   <script>
+    // Özgeçmişin kaç gün önce güncellendiği
+    function yasGun(aday) {
+      return Math.floor((Date.now() - new Date(aday.guncelleme)) / 86400000);
+    }
+    const eskiMi = (aday) => yasGun(aday) > VERI.esikler.tazelikGun;
+
+    // İlan metninde ayrımcı olabilecek ifadeleri arar. Liste örnektir; gerçek üründe hukuk birimi yönetir.
+    const RISKLI_IFADELER = [
+      { ara: "genç", neden: "yaşa göre ayrım yapar" },
+      { ara: "dinamik", neden: "çoğu zaman “genç” yerine kullanılır" },
+      { ara: "askerliğini", neden: "dolaylı olarak cinsiyete göre ayrım yapar" },
+    ];
+    const ilanMetni = VERI.ilan.hamMetin.toLocaleLowerCase("tr-TR");
+    const bulunan = RISKLI_IFADELER.filter((r) => ilanMetni.includes(r.ara));
+    if (bulunan.length) {
+      document.getElementById("ilan-uyari").innerHTML = `<div class="uyari-kutu">
+        <strong>İlan metnini gözden geçir.</strong> Ayrımcı olabilecek ifadeler var:
+        <ul>${bulunan.map((r) => `<li>“${kacir(r.ara)}”: ${kacir(r.neden)}</li>`).join("")}</ul>
+        İlan metnin: <em>“${kacir(VERI.ilan.hamMetin)}”</em><br>
+        Bu ifadeler skora girmez, ama bazı adayları başvurudan caydırabilir. Yerine işin gerektirdiği beceriyi yaz.
+      </div>`;
+    }
+
     function satir({ aday, sonuc }) {
       const karar = sonKarar(aday.id);
       return `<tr>
@@ -51,13 +74,16 @@
         <td><strong>${sonuc.skor}</strong></td>
         <td>${sonuc.belirsiz ? '<span class="etiket uyari">Bilgi eksik</span>' : "Yok"}</td>
         <td>${kacir(aday.kaynak)}</td>
-        <td>${tarihYaz(aday.guncelleme)}</td>
+        <td>${tarihYaz(aday.guncelleme)}${eskiMi(aday) ? ` <span class="etiket uyari">Eski bilgi (${yasGun(aday)} gün)</span>` : ""}</td>
         <td>${karar ? KARAR_ADLARI[karar.karar] : "Bekliyor"}</td>
         <td><a href="aday.html?aday=${encodeURIComponent(aday.id)}">İncele</a></td>
       </tr>`;
     }
 
     const sirali = sirala(tumAdaylar(), VERI.ilan);
+    document.getElementById("tazelik-esik").textContent = VERI.esikler.tazelikGun;
+    document.getElementById("ozet").textContent =
+      `${sirali.length} başvurunun ${sirali.filter((s) => s.sonuc.belirsiz).length} tanesinde bilgi eksik, ${sirali.filter((s) => eskiMi(s.aday)).length} tanesinde bilgi eski.`;
     const bos = '<tr><td colspan="7">Bu listede aday yok.</td></tr>';
     document.getElementById("ilk").innerHTML = sirali.slice(0, ILK_LISTE).map(satir).join("") || bos;
     document.getElementById("kalan").innerHTML = sirali.slice(ILK_LISTE).map(satir).join("") || bos;
