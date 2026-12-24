@@ -129,16 +129,18 @@
       // Karşılaştırma yalnızca yeterli büyüklükteki gruplar arasında yapılır.
       const olculen = satirlar.filter((g) => g.yeterli);
       const enYuksek = Math.max(...olculen.map((g) => g.listeOrani), 0);
-      olculen.forEach((g) => (g.ayrimciEtki = enYuksek ? g.listeOrani / enYuksek : null));
+      // Tek grup kalırsa oran kendisiyle karşılaştırma olur ve hep 1,00 çıkar; bu yüzden hesaplanmaz.
+      const karsilastirilir = olculen.length > 1 && enYuksek > 0;
+      olculen.forEach((g) => (g.ayrimciEtki = karsilastirilir ? g.listeOrani / enYuksek : null));
 
       const yakalamalar = olculen.map((g) => g.yakalama).filter((y) => y !== null);
       const firsatFarki = yakalamalar.length > 1 ? Math.max(...yakalamalar) - Math.min(...yakalamalar) : null;
 
-      return { satirlar, olculen, firsatFarki };
+      return { satirlar, olculen, karsilastirilir, firsatFarki };
     }
 
     function adillikYaz(tabloId, eksen, baslik) {
-      const { satirlar, olculen, firsatFarki } = adillikHesapla(eksen);
+      const { satirlar, olculen, karsilastirilir, firsatFarki } = adillikHesapla(eksen);
       const basliklar = `<tr><th>${baslik}</th><th>Kişi</th><th>İlk 50'de</th><th>Liste oranı</th><th>Ayrımcı etki</th><th>Kurul uygun buldu</th><th>Yakalama oranı</th></tr>`;
 
       const govde = satirlar
@@ -146,13 +148,13 @@
           if (!g.yeterli) {
             return `<tr><td>${kacir(g.ad)}</td><td>${g.kisi}</td><td colspan="5" class="durum yok">Grup ${EN_KUCUK_GRUP} kişiden küçük: oran gösterilmiyor.</td></tr>`;
           }
-          const dusuk = g.ayrimciEtki < ESIK.ayrimciEtki;
+          const dusuk = karsilastirilir && g.ayrimciEtki < ESIK.ayrimciEtki;
           return `<tr>
             <td>${kacir(g.ad)}</td>
             <td>${g.kisi}</td>
             <td>${g.listede}</td>
             <td>${yuzde(g.listeOrani)}</td>
-            <td class="durum ${dusuk ? "kotu" : "iyi"}">${oran2(g.ayrimciEtki)}${dusuk ? " ⚠" : ""}</td>
+            <td class="durum ${!karsilastirilir ? "yok" : dusuk ? "kotu" : "iyi"}">${karsilastirilir ? oran2(g.ayrimciEtki) : "Karşılaştırılamaz"}${dusuk ? " ⚠" : ""}</td>
             <td>${g.uygun}</td>
             <td>${g.yakalama === null ? "—" : yuzde(g.yakalama)}</td>
           </tr>`;
@@ -160,7 +162,7 @@
         .join("");
 
       document.getElementById(tabloId).innerHTML = basliklar + govde;
-      return { olculen, firsatFarki };
+      return { olculen, karsilastirilir, firsatFarki };
     }
 
     const cinsiyet = adillikYaz("adillik-cinsiyet", "cinsiyet", "Cinsiyet");
@@ -168,7 +170,15 @@
 
     // Eşik aşıldıysa ne olacağını ve kimin yapacağını yazar.
     const uyarilar = [];
+    const sonuclar = [];
     [["Cinsiyet", cinsiyet], ["Yaş grubu", yas]].forEach(([ad, sonuc]) => {
+      if (!sonuc.karsilastirilir) {
+        sonuclar.push(`<strong>${ad}:</strong> Ölçüm yapılamadı. Karşılaştırma için en az ${EN_KUCUK_GRUP} kişilik iki grup gerekir. Bu, sorun olmadığı anlamına gelmez.`);
+        return;
+      }
+      const enDusukEtki = Math.min(...sonuc.olculen.map((g) => g.ayrimciEtki));
+      const asildi = enDusukEtki < ESIK.ayrimciEtki || (sonuc.firsatFarki ?? 0) > ESIK.esitFirsatFarki;
+      sonuclar.push(`<strong>${ad}:</strong> ${asildi ? "Eşik aşıldı" : "Eşik aşılmadı"}. En düşük ayrımcı etki oranı ${oran2(enDusukEtki)}.`);
       sonuc.olculen
         .filter((g) => g.ayrimciEtki < ESIK.ayrimciEtki)
         .forEach((g) =>
@@ -187,9 +197,9 @@
       }
     });
 
-    document.getElementById("adillik-uyari").innerHTML = uyarilar.length
-      ? uyarilar.map((u) => `<p class="uyari-kutu">${u}</p>`).join("")
-      : `<p class="olcut">Ölçülen gruplarda eşik aşılmadı. Ölçüm ilk üç ay haftalık, sonra aylık tekrarlanır (B8).</p>`;
+    document.getElementById("adillik-uyari").innerHTML =
+      uyarilar.map((u) => `<p class="uyari-kutu">${u}</p>`).join("") +
+      `<div class="olcut">${sonuclar.join("<br>")}<br>Ölçüm ilk üç ay haftalık, sonra aylık tekrarlanır (B8).</div>`;
 
     // --- Veri kalitesi -----------------------------------------------------
     const bugun = new Date("2026-12-24"); // Prototipte sabit: sentetik tarihlerle tutarlı kalsın diye.
