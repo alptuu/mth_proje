@@ -5,26 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>İzleme paneli · İşKöprüsü</title>
   <link rel="stylesheet" href="ortak/stil.css">
+  <style>
+    .rol-not { font-size: .88rem; color: var(--soluk); }
+    .durum { font-weight: 600; white-space: nowrap; }
+    .durum.iyi { color: #1d6f42; }
+    .durum.kotu { color: var(--uyari); }
+    .durum.yok { color: var(--soluk); font-weight: 400; }
+    .aciklama { font-size: .92rem; color: var(--soluk); max-width: 70ch; margin: 0 0 12px; }
+    .olcut { background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 8px; padding: 10px 13px; margin-bottom: 12px; font-size: .92rem; }
+    .olcut strong { color: var(--ana); }
+    .kaynak { font-size: .85rem; color: var(--soluk); margin-top: 10px; }
+    table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--cizgi); vertical-align: top; }
+    th { font-size: .86rem; color: var(--soluk); font-weight: 600; }
+  </style>
 </head>
 <body data-ekran="E7">
   <main>
     <h1>İzleme paneli</h1>
-    <p class="alt">Kararlar, itirazlar, veri kalitesi ve adillik göstergeleri.</p>
-
-    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
-    <details class="gorev" open>
-      <summary>E7 · Sahibi: Berya · Yönetişim öğesi: 7 (yönetici izleme paneli)</summary>
-      <ul>
-        <li>Adillik: <code>VERI.denetim</code> ile gruplara göre ilk listeye girme oranını ve ayrımcı etki oranını hesapla. 0,80'in altını uyarıyla göster.</li>
-        <li>Kalite: B3'teki metriklerden en az üçünü eşiğiyle birlikte göster (tanımları Umut'tan al).</li>
-        <li>Kayma: B8'deki PSI eşikleriyle örnek bir gösterge ekle; değer uydurmaysa “örnek veri” yaz.</li>
-        <li>Her uyarının yanında kimin ne yapacağı yazsın.</li>
-      </ul>
-    </details>
+    <p class="alt">Kararlar, itirazlar, veri kalitesi ve adillik göstergeleri. Bu panel kişi değil, oran gösterir.</p>
 
     <div class="izgara" id="kartlar" style="margin-bottom:18px"></div>
-    <section class="kart"><h2>Adillik</h2><p>TODO(Berya): gruplara göre oranlar ve ayrımcı etki oranı.</p></section>
-    <section class="kart"><h2>Veri kalitesi ve kayma</h2><p>TODO(Berya): metrik, eşik, durum ve sorumlu rol tablosu.</p></section>
+
+    <section class="kart">
+      <h2>Adillik</h2>
+      <p class="aciklama">
+        İki metriği birlikte izliyoruz: <strong>ayrımcı etki oranı</strong> sonucu, <strong>eşit fırsat farkı</strong> fırsatı ölçer.
+        Veriler skor motorunun okuyamadığı, erişimi kısıtlı denetim tablosundan gelir (B6, B7).
+        <strong>Grup büyüklüğü 20'nin altındaysa oran gösterilmez:</strong> küçük grupta tek bir adayın yer değiştirmesi oranı uçurur ve toplu sayı bile kişiyi ele verebilir.
+      </p>
+
+      <div class="olcut">
+        <strong>Ayrımcı etki oranı</strong> = grubun ilk 50 listesine girme oranı ÷ en yüksek orana sahip grubunki. Eşik <strong>≥ 0,80</strong> (dört beşte bir kuralı). Altına düşerse <em>inceleme başlar</em>.<br>
+        <strong>Eşit fırsat farkı</strong> = kurulun uygun bulduğu adaylar içinde ilk listeye girenlerin oranı; gruplar arası en büyük fark. Eşik <strong>≤ 0,10</strong>. Aşılırsa <em>yapay zeka sıralaması durdurulur</em>.
+      </div>
+
+      <h3>Cinsiyete göre</h3>
+      <div class="tablo-kap"><table id="adillik-cinsiyet"></table></div>
+
+      <h3 style="margin-top:18px">Yaş grubuna göre</h3>
+      <div class="tablo-kap"><table id="adillik-yas"></table></div>
+
+      <div id="adillik-uyari" style="margin-top:14px"></div>
+      <p class="kaynak">Kaynak: denetim tablosu (<code>VERI.denetim</code>), sentetik. “Uygun” sütunu bağımsız değerlendirme kurulunun kararıdır, modelin çıktısı değildir.</p>
+    </section>
+
+    <section class="kart">
+      <h2>Veri kalitesi</h2>
+      <p class="aciklama">Eşikler ve sorumlu roller Bölüm 3'ten gelir; değerler bu sayfada güncel veriden hesaplanır.</p>
+      <div class="tablo-kap"><table id="kalite"></table></div>
+    </section>
+
+    <section class="kart">
+      <h2>Kayma (drift)</h2>
+      <p class="aciklama">
+        Girdi dağılımının eğitim/tasarım anındaki dağılımdan uzaklaşmasını PSI ile izliyoruz. Eşik <strong>PSI &gt; 0,20</strong> (B8).
+        Aşağıdaki referans dağılım <strong>örnek veridir</strong>: prototipte geçmiş bir dönem bulunmadığı için ilk sürümün tasarım varsayımı referans alınmıştır.
+      </p>
+      <div class="tablo-kap"><table id="kayma"></table></div>
+      <p class="kaynak" id="psi-sonuc"></p>
+    </section>
+
     <section class="kart"><h2>Son kararlar</h2><div id="kararlar"></div></section>
     <section class="kart"><h2>Gelen itirazlar</h2><div id="itirazlar"></div></section>
   </main>
@@ -34,14 +75,26 @@
   <script src="ortak/depo.js"></script>
   <script src="ortak/kabuk.js"></script>
   <script>
+    const EN_KUCUK_GRUP = 20; // Bu sayıdan küçük gruplarda oran gösterilmez (B6, B7)
+    const ESIK = { ayrimciEtki: 0.8, esitFirsatFarki: 0.1, psi: 0.2 };
+
     const { kararlar, itirazlar } = depoOku();
     const adaylar = tumAdaylar();
+    const sirali = sirala(adaylar, VERI.ilan);
+    const ilkListe = new Set(sirali.slice(0, ILK_LISTE).map((s) => s.aday.id));
+
+    // Denetim tablosu yalnızca hazır sentetik adaylar için var; E2'den gelen yeni başvurular "Beyan yok".
+    const denetim = (id) => VERI.denetim[id] || { cinsiyet: "Beyan yok", yasGrubu: "Beyan yok", kurulUygun: null };
+    const yuzde = (x) => `%${Math.round(100 * x)}`;
+    const oran2 = (x) => x.toFixed(2).replace(".", ",");
+
+    // --- Üst kartlar -------------------------------------------------------
     const eksikli = adaylar.filter((a) => skorHesapla(a, VERI.ilan).belirsiz).length;
     const gecersiz = kararlar.filter((k) => k.gecersizKildi).length;
 
     const kartlar = [
       ["Toplam başvuru", adaylar.length],
-      ["Bilgisi eksik başvuru", `%${Math.round((100 * eksikli) / adaylar.length)}`],
+      ["Bilgisi eksik başvuru", yuzde(eksikli / adaylar.length)],
       ["İnsan kararı", kararlar.length],
       ["Geçersiz kılınan skor", gecersiz],
       ["Gelen itiraz", itirazlar.length],
@@ -50,6 +103,200 @@
       .map(([ad, deger]) => `<div class="kart"><div class="sayi">${deger}</div>${ad}</div>`)
       .join("");
 
+    // --- Adillik -----------------------------------------------------------
+    // Bir eksene (cinsiyet ya da yaş grubu) göre grupları çıkarır ve iki oranı hesaplar.
+    function adillikHesapla(eksen) {
+      const gruplar = {};
+      adaylar.forEach((a) => {
+        const ad = denetim(a.id)[eksen];
+        gruplar[ad] ??= { ad, kisi: 0, listede: 0, uygun: 0, uygunListede: 0 };
+        const g = gruplar[ad];
+        g.kisi++;
+        if (ilkListe.has(a.id)) g.listede++;
+        if (denetim(a.id).kurulUygun === true) {
+          g.uygun++;
+          if (ilkListe.has(a.id)) g.uygunListede++;
+        }
+      });
+
+      const satirlar = Object.values(gruplar).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+      satirlar.forEach((g) => {
+        g.yeterli = g.kisi >= EN_KUCUK_GRUP;
+        g.listeOrani = g.kisi ? g.listede / g.kisi : null;
+        g.yakalama = g.uygun ? g.uygunListede / g.uygun : null;
+      });
+
+      // Karşılaştırma yalnızca yeterli büyüklükteki gruplar arasında yapılır.
+      const olculen = satirlar.filter((g) => g.yeterli);
+      const enYuksek = Math.max(...olculen.map((g) => g.listeOrani), 0);
+      olculen.forEach((g) => (g.ayrimciEtki = enYuksek ? g.listeOrani / enYuksek : null));
+
+      const yakalamalar = olculen.map((g) => g.yakalama).filter((y) => y !== null);
+      const firsatFarki = yakalamalar.length > 1 ? Math.max(...yakalamalar) - Math.min(...yakalamalar) : null;
+
+      return { satirlar, olculen, firsatFarki };
+    }
+
+    function adillikYaz(tabloId, eksen, baslik) {
+      const { satirlar, olculen, firsatFarki } = adillikHesapla(eksen);
+      const basliklar = `<tr><th>${baslik}</th><th>Kişi</th><th>İlk 50'de</th><th>Liste oranı</th><th>Ayrımcı etki</th><th>Kurul uygun buldu</th><th>Yakalama oranı</th></tr>`;
+
+      const govde = satirlar
+        .map((g) => {
+          if (!g.yeterli) {
+            return `<tr><td>${kacir(g.ad)}</td><td>${g.kisi}</td><td colspan="5" class="durum yok">Grup ${EN_KUCUK_GRUP} kişiden küçük: oran gösterilmiyor.</td></tr>`;
+          }
+          const dusuk = g.ayrimciEtki < ESIK.ayrimciEtki;
+          return `<tr>
+            <td>${kacir(g.ad)}</td>
+            <td>${g.kisi}</td>
+            <td>${g.listede}</td>
+            <td>${yuzde(g.listeOrani)}</td>
+            <td class="durum ${dusuk ? "kotu" : "iyi"}">${oran2(g.ayrimciEtki)}${dusuk ? " ⚠" : ""}</td>
+            <td>${g.uygun}</td>
+            <td>${g.yakalama === null ? "—" : yuzde(g.yakalama)}</td>
+          </tr>`;
+        })
+        .join("");
+
+      document.getElementById(tabloId).innerHTML = basliklar + govde;
+      return { olculen, firsatFarki };
+    }
+
+    const cinsiyet = adillikYaz("adillik-cinsiyet", "cinsiyet", "Cinsiyet");
+    const yas = adillikYaz("adillik-yas", "yasGrubu", "Yaş grubu");
+
+    // Eşik aşıldıysa ne olacağını ve kimin yapacağını yazar.
+    const uyarilar = [];
+    [["Cinsiyet", cinsiyet], ["Yaş grubu", yas]].forEach(([ad, sonuc]) => {
+      sonuc.olculen
+        .filter((g) => g.ayrimciEtki < ESIK.ayrimciEtki)
+        .forEach((g) =>
+          uyarilar.push(
+            `<strong>${ad} · ${kacir(g.ad)}: ayrımcı etki oranı ${oran2(g.ayrimciEtki)} &lt; 0,80.</strong>
+             İnceleme başlatılır: ilan metni, ayrıştırma hatası ve kural ağırlıkları sırayla kontrol edilir.
+             <span class="rol-not">Hesap veren (A): Risk ve Uyum Sorumlusu · Yapan (R): Veri Bilimi ekibi</span>`
+          )
+        );
+      if (sonuc.firsatFarki !== null && sonuc.firsatFarki > ESIK.esitFirsatFarki) {
+        uyarilar.push(
+          `<strong>${ad}: eşit fırsat farkı ${oran2(sonuc.firsatFarki)} &gt; 0,10.</strong>
+           Yapay zeka sıralaması durdurulur, ilan manuel incelemeye geçer; kök neden giderilmeden açılmaz.
+           <span class="rol-not">Hesap veren (A): Risk ve Uyum Sorumlusu · Bilgilendirilen (I): Ürün Müdürü</span>`
+        );
+      }
+    });
+
+    document.getElementById("adillik-uyari").innerHTML = uyarilar.length
+      ? uyarilar.map((u) => `<p class="uyari-kutu">${u}</p>`).join("")
+      : `<p class="olcut">Ölçülen gruplarda eşik aşılmadı. Ölçüm ilk üç ay haftalık, sonra aylık tekrarlanır (B8).</p>`;
+
+    // --- Veri kalitesi -----------------------------------------------------
+    const bugun = new Date("2026-12-24"); // Prototipte sabit: sentetik tarihlerle tutarlı kalsın diye.
+    const gunFarki = (iso) => (bugun - new Date(iso)) / 86400000;
+
+    const eskiOzgecmis = adaylar.filter((a) => gunFarki(a.guncelleme) > VERI.esikler.tazelikGun).length;
+    const okulEslesen = adaylar.filter((a) => a.okul).length;
+
+    // Eksikliğin gruplara dağılımı: en yüksek ve en düşük eksik alan oranı arasındaki fark (cinsiyet).
+    const cinsiyetler = ["K", "E"];
+    const eksikOranlari = cinsiyetler.map((c) => {
+      const grup = adaylar.filter((a) => denetim(a.id).cinsiyet === c);
+      return grup.length ? grup.filter((a) => skorHesapla(a, VERI.ilan).belirsiz).length / grup.length : 0;
+    });
+    const eksikFarki = Math.max(...eksikOranlari) - Math.min(...eksikOranlari);
+
+    const kaliteSatirlari = [
+      {
+        ad: "Eksik alan oranı",
+        deger: yuzde(eksikli / adaylar.length),
+        gecti: eksikli / adaylar.length <= VERI.esikler.eksikAlanOrani,
+        esik: `≤ ${yuzde(VERI.esikler.eksikAlanOrani)}`,
+        eylem: "Ayrıştırma hattı incelenir; adaylar “Bilgi eksik” etiketiyle gösterilir ve bilgi adaydan istenir.",
+        rol: "Aday Verisi Gözetmeni",
+      },
+      {
+        ad: "Eksikliğin gruplara dağılımı",
+        deger: `${Math.round(100 * eksikFarki)} puan`,
+        gecti: eksikFarki <= 0.1,
+        esik: "≤ 10 puan",
+        eylem: "Neden araştırılır (dosya türü, şablon). Sonuç adillik ölçümüyle birlikte değerlendirilir.",
+        rol: "Risk ve Uyum Sorumlusu",
+      },
+      {
+        ad: "Eski özgeçmiş oranı",
+        deger: yuzde(eskiOzgecmis / adaylar.length),
+        gecti: eskiOzgecmis / adaylar.length <= VERI.esikler.eskiOzgecmisOrani,
+        esik: `≤ ${yuzde(VERI.esikler.eskiOzgecmisOrani)}`,
+        eylem: "Aday E3'te “Eski bilgi” etiketi alır, güncelleme hatırlatması gönderilir. Skor düşürülmez.",
+        rol: "Aday Verisi Gözetmeni",
+      },
+      {
+        ad: "Okul adı eşleşme oranı",
+        deger: yuzde(okulEslesen / adaylar.length),
+        gecti: okulEslesen / adaylar.length >= VERI.esikler.okulEslesmeOrani,
+        esik: `≥ ${yuzde(VERI.esikler.okulEslesmeOrani)}`,
+        eylem: "Eşleşmeyen yazımlar gözetmenin kuyruğuna düşer, ana veri sözlüğüne eklenir.",
+        rol: "Aday Verisi Gözetmeni",
+      },
+      {
+        ad: "Maskeleme başarısı",
+        deger: null, // Prototipte gerçek bir maskeleme bileşeni yok.
+        esik: "≥ %99,5",
+        eylem: "Bulut API'sine gönderim durur; özet üretilmez, skor etkilenmez.",
+        rol: "Risk ve Uyum Sorumlusu",
+      },
+    ];
+
+    document.getElementById("kalite").innerHTML =
+      "<tr><th>Metrik</th><th>Değer</th><th>Eşik</th><th>Durum</th><th>Eşik aşılınca</th><th>Sorumlu rol</th></tr>" +
+      kaliteSatirlari
+        .map(
+          (m) => `<tr>
+            <td>${m.ad}</td>
+            <td>${m.deger ?? "—"}</td>
+            <td>${m.esik}</td>
+            <td class="durum ${m.deger === null ? "yok" : m.gecti ? "iyi" : "kotu"}">${
+              m.deger === null ? "Prototipte ölçülmüyor" : m.gecti ? "Eşikte" : "Aşıldı ⚠"
+            }</td>
+            <td>${m.eylem}</td>
+            <td class="rol-not">${m.rol}</td>
+          </tr>`
+        )
+        .join("");
+
+    // --- Kayma (PSI) -------------------------------------------------------
+    // PSI = Σ (bugün − referans) × ln(bugün / referans). Referans: ilk sürümün tasarım varsayımı (örnek veri).
+    // İlanda 5 beceri isteniyor, bu yüzden en üst kova 4-5'tir.
+    const REFERANS = { "0-1": 0.18, "2-3": 0.47, "4-5": 0.35 };
+    const kova = (n) => (n <= 1 ? "0-1" : n <= 3 ? "2-3" : "4-5");
+
+    const bugunkuSayim = {};
+    Object.keys(REFERANS).forEach((k) => (bugunkuSayim[k] = 0));
+    adaylar.forEach((a) => bugunkuSayim[kova(a.beceriler.length)]++);
+
+    let psi = 0;
+    const kaymaSatirlari = Object.keys(REFERANS).map((k) => {
+      const bugunku = bugunkuSayim[k] / adaylar.length;
+      // Sıfır oran logaritmayı bozar; çok küçük bir tabanla değiştiriyoruz.
+      const katki = (bugunku - REFERANS[k]) * Math.log(Math.max(bugunku, 0.0001) / REFERANS[k]);
+      psi += katki;
+      return `<tr><td>${k} beceri</td><td>${yuzde(REFERANS[k])}</td><td>${yuzde(bugunku)}</td><td>${katki.toFixed(3).replace(".", ",")}</td></tr>`;
+    });
+
+    document.getElementById("kayma").innerHTML =
+      "<tr><th>Kova</th><th>Referans dağılım (örnek)</th><th>Bugünkü dağılım</th><th>PSI katkısı</th></tr>" + kaymaSatirlari.join("");
+
+    const psiAsti = psi > ESIK.psi;
+    document.getElementById("psi-sonuc").innerHTML = `
+      <span class="durum ${psiAsti ? "kotu" : "iyi"}">PSI = ${psi.toFixed(3).replace(".", ",")}</span>
+      (eşik ${oran2(ESIK.psi)}). ${
+        psiAsti
+          ? "Eşik aşıldı: ayrıştırma hattı ve ilan havuzu incelenir, etkilenen adaylar belirsizlik etiketiyle işaretlenir. <span class='rol-not'>R: Veri Gözetmeni ve Veri Platformu Mühendisliği</span>"
+          : "Eşik aşılmadı; haftalık izlemeye devam edilir."
+      }`;
+
+    // --- Kararlar ve itirazlar --------------------------------------------
     const listele = (kayitlar, yaz, bos) =>
       kayitlar.length ? "<ul>" + [...kayitlar].reverse().map((k) => `<li>${yaz(k)}</li>`).join("") + "</ul>" : `<p>${bos}</p>`;
 
