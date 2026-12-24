@@ -42,18 +42,22 @@ function adaySecici(select) {
 (function kabukKur() {
   const buEkran = document.body.dataset.ekran;
   const roller = ["Aday", "İşveren", "Yönetim"];
+  // Menü yalnızca içinde bulunulan rolü gösterir. Bu bir erişim kısıtlaması değildir;
+  // gerçek üründe Bölüm 6'daki erişim modeli uygulanır.
+  const buRol = EKRANLAR.find((e) => e.id === buEkran)?.rol; // giriş ekranında boş
   const menu = roller
+    .filter((rol) => rol === buRol)
     .map((rol) => {
       const baglar = EKRANLAR.filter((e) => e.rol === rol)
         .map((e) => `<a href="${e.dosya}" ${e.id === buEkran ? 'aria-current="page"' : ""}>${e.ad}</a>`)
         .join("");
-      return `<div class="menu-grup"><span>${rol}</span>${baglar}</div>`;
+      return `<div class="menu-grup"><span>${rol} görünümü</span>${baglar}<a href="index.html">Görünüm değiştir</a></div>`;
     })
     .join("");
 
   const ust = document.createElement("header");
   ust.className = "ust";
-  ust.innerHTML = `<a class="marka" href="index.html">İşKöprüsü <small>Akıllı Ön Eleme</small></a><nav aria-label="Ekranlar">${menu}</nav>`;
+  ust.innerHTML = `<a class="marka" href="index.html">İşKöprüsü <small>Akıllı Ön Eleme</small></a>${menu && `<nav aria-label="Ekranlar">${menu}</nav>`}`;
 
   // Yönetişim öğesi 1: yapay zeka bildirimi (bütün ekranlarda)
   const bildirim = document.createElement("p");

@@ -11,21 +11,44 @@
     <h1>Akıllı Ön Eleme prototipi</h1>
     <p class="alt">İşverenin başvuruları önceliklendirmesine yardım eder. Kimseyi elemez; karar insandadır.</p>
 
-    <!-- GÖREV KUTUSU: iş bitince bu <details> bloğunu sil -->
-    <details class="gorev" open>
-      <summary>E1 · Sahibi: Alptuğ · Yönetişim öğesi: 1 (yapay zeka bildirimi)</summary>
-      <ul>
-        <li>Sistemin ne yaptığını ve ne yapmadığını anlatan kısa bir metin ekle.</li>
-        <li>Ana senaryoyu adım adım gösteren bir bölüm ekle (demo buradan başlayacak).</li>
-        <li>Bildirim metnini <code>ortak/kabuk.js</code> içinde grupla kararlaştır.</li>
-      </ul>
-    </details>
+    <div class="izgara" style="margin-bottom:18px">
+      <section class="kart">
+        <h2>Sistem ne yapar?</h2>
+        <ul>
+          <li>Başvuruları beceri, deneyim ve dil bilgisine göre sıralar.</li>
+          <li>Skorun nedenini ve eksik bilgileri gösterir.</li>
+          <li>İşverene özgeçmişin kısa bir özetini sunar.</li>
+        </ul>
+      </section>
+      <section class="kart">
+        <h2>Sistem ne yapmaz?</h2>
+        <ul>
+          <li>Kimseyi elemez ve işe alım kararı vermez.</li>
+          <li>Yaş, cinsiyet, fotoğraf ve okul adını skora katmaz.</li>
+          <li>Tarafsız olduğunu iddia etmez; adilliği düzenli olarak ölçülür.</li>
+        </ul>
+      </section>
+    </div>
 
+    <h2>Bir görünüm seç</h2>
     <div class="izgara">
       <section class="kart"><h2>Aday</h2><p>Başvuru yap, verinin nasıl kullanıldığını gör, sonuca itiraz et.</p><a class="dugme" href="basvuru.html">Başvuruya git</a></section>
       <section class="kart"><h2>İşveren</h2><p>Başvuruları gör, skorun nedenini incele, kararı kendin ver.</p><a class="dugme" href="siralama.html">Sıralamaya git</a></section>
       <section class="kart"><h2>Yönetim</h2><p>Kararları, itirazları, veri kalitesini ve adilliği izle.</p><a class="dugme" href="izleme.html">Panele git</a></section>
     </div>
+
+    <section class="kart" style="margin-top:18px">
+      <h2>Demo adımları</h2>
+      <ol>
+        <li><strong>Aday:</strong> Deneyim alanını boş bırakarak başvur ve başvuru numaranı not et.</li>
+        <li><strong>İşveren:</strong> Adayı sıralamada bul, skorun nedenini incele ve gerekçeli bir karar ver.</li>
+        <li><strong>Aday:</strong> Kararı gör ve itiraz et.</li>
+        <li><strong>İşveren:</strong> İtirazı oku ve yeni kararı yaz.</li>
+        <li><strong>Aday:</strong> İtirazının yanıtlandığını gör.</li>
+        <li><strong>Yönetim:</strong> Kararları, itirazları ve adillik göstergelerini incele.</li>
+      </ol>
+      <p style="margin-bottom:0">Bu bir demo olduğu için görünümler arasında serbestçe geçebilir, istediğin adayı seçebilirsin. Gerçek üründe herkes kendi hesabıyla girer; aday yalnızca kendi başvurusunu görür. Adayların tümü kurgusaldır.</p>
+    </section>
     <p><button class="ikincil" id="sifirla">Demo kayıtlarını sıfırla</button> <span id="durum" role="status"></span></p>
   </main>
 
