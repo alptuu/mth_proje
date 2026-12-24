@@ -23,7 +23,7 @@
 <body data-ekran="E7">
   <main>
     <h1>İzleme paneli</h1>
-    <p class="alt">Kararlar, itirazlar, veri kalitesi ve adillik göstergeleri. Bu panel kişi değil, oran gösterir.</p>
+    <p class="alt">Kararlar, itirazlar, veri kalitesi ve adillik göstergeleri. Adillik bölümü kişi değil, oran gösterir.</p>
 
     <div class="izgara" id="kartlar" style="margin-bottom:18px"></div>
 
@@ -178,7 +178,7 @@
       }
       const enDusukEtki = Math.min(...sonuc.olculen.map((g) => g.ayrimciEtki));
       const asildi = enDusukEtki < ESIK.ayrimciEtki || (sonuc.firsatFarki ?? 0) > ESIK.esitFirsatFarki;
-      sonuclar.push(`<strong>${ad}:</strong> ${asildi ? "Eşik aşıldı" : "Eşik aşılmadı"}. En düşük ayrımcı etki oranı ${oran2(enDusukEtki)}.`);
+      sonuclar.push(`<strong>${ad}:</strong> ${asildi ? "Eşik aşıldı" : "Eşik aşılmadı"}. En düşük ayrımcı etki oranı ${oran2(enDusukEtki)} (eşik ≥ 0,80), eşit fırsat farkı ${sonuc.firsatFarki === null ? "hesaplanamadı" : oran2(sonuc.firsatFarki) + " (eşik ≤ 0,10)"}.`);
       sonuc.olculen
         .filter((g) => g.ayrimciEtki < ESIK.ayrimciEtki)
         .forEach((g) =>
