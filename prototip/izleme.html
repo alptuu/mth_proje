@@ -63,6 +63,14 @@
 
     <section class="kart"><h2>İkinci bakış</h2><div id="ikinci-bakis"></div></section>
 
+    <section class="kart" id="agirlik" hidden>
+      <h2>Ağırlıkları biz seçtik, peki farklı seçseydik?</h2>
+      <p>60/25/15 bir varsayım. Değiştir ve kimin etkilendiğini gör. Bu yalnızca bir denemedir, gerçek sıralamayı değiştirmez.</p>
+      <div id="agirlik-dugmeleri" style="display:flex;flex-wrap:wrap;gap:0 8px"></div>
+      <div id="agirlik-sonuc" role="status" style="margin-top:14px"></div>
+      <p class="kaynak">Düğmelerdeki sıra: beceri / deneyim / dil. Ağırlık seçmek teknik bir ayar değil, yönetişim kararıdır; değişiklik Risk ve Uyum onayına tabidir (B7).</p>
+    </section>
+
     <details class="kart" id="b-adillik">
       <summary><h2>Adillik</h2></summary>
       <p class="aciklama">
@@ -181,17 +189,17 @@
 
     // --- Adillik -----------------------------------------------------------
     // Bir eksene (cinsiyet ya da yaş grubu) göre grupları çıkarır ve iki oranı hesaplar.
-    function adillikHesapla(eksen) {
+    function adillikHesapla(eksen, liste = ilkListe) {
       const gruplar = {};
       adaylar.forEach((a) => {
         const ad = denetim(a.id)[eksen];
         gruplar[ad] ??= { ad, kisi: 0, listede: 0, uygun: 0, uygunListede: 0 };
         const g = gruplar[ad];
         g.kisi++;
-        if (ilkListe.has(a.id)) g.listede++;
+        if (liste.has(a.id)) g.listede++;
         if (denetim(a.id).kurulUygun === true) {
           g.uygun++;
-          if (ilkListe.has(a.id)) g.uygunListede++;
+          if (liste.has(a.id)) g.uygunListede++;
         }
       });
 
@@ -330,6 +338,32 @@
          ${cagrilan ? '<p class="uyari-kutu">Sıralama, görüşmeye değer bir adayı geride bırakmış. Sıralama kuralı gözden geçirilmeli.</p>' : ""}
          <p class="kaynak">İK bu adayları skorlarını görmeden değerlendirir. Kura her uygun adayı yakalamaz; amaç garanti değil, düzenli kontroldür (B7, geri besleme döngüsü).</p>`
       : "<p>Bu ilanda ilk 50'nin dışında aday yok, bu yüzden kura çekilmez.</p>";
+
+    // --- Ağırlık denemesi --------------------------------------------------
+    if (sirali.length > ILK_LISTE) {
+      const DENEMELER = [[60, 25, 15], [50, 35, 15], [50, 25, 25], [70, 25, 5]];
+      const dene = (i) => {
+        const [beceri, deneyim, dil] = DENEMELER[i];
+        const yeni = sirala(adaylar, ilan, { beceri, deneyim, dil }).map((s) => s.aday.id);
+        const eski = sirali.map((s) => s.aday.id);
+        const degisen = (n) => yeni.slice(0, n).filter((id) => !eski.slice(0, n).includes(id)).length;
+        const { olculen, karsilastirilir } = adillikHesapla("cinsiyet", new Set(yeni.slice(0, ILK_LISTE)));
+        document.getElementById("agirlik-dugmeleri").innerHTML = DENEMELER
+          .map((d, j) => `<button class="${i === j ? "" : "ikincil"}" aria-pressed="${i === j}" data-no="${j}">${d.join("/")}${j ? "" : " (bizimki)"}</button>`)
+          .join("");
+        document.getElementById("agirlik-sonuc").innerHTML = `İlk 10'da değişen aday: <strong>${degisen(10)}</strong><br>
+          İlk 50'de değişen aday: <strong>${degisen(ILK_LISTE)}</strong><br>
+          Cinsiyette en düşük ayrımcı etki oranı: <strong>${karsilastirilir ? oran2(Math.min(...olculen.map((g) => g.ayrimciEtki))) : "ölçülemedi"}</strong> (bizim ağırlığımızla ${cinsiyet.karsilastirilir ? oran2(Math.min(...cinsiyet.olculen.map((g) => g.ayrimciEtki))) : "ölçülemedi"})`;
+      };
+      document.getElementById("agirlik").hidden = false;
+      document.getElementById("agirlik-dugmeleri").onclick = (olay) => {
+        const no = olay.target.dataset.no;
+        if (no === undefined) return;
+        dene(Number(no));
+        document.querySelector(`#agirlik-dugmeleri [data-no="${no}"]`).focus();
+      };
+      dene(0);
+    }
 
     // --- Veri kalitesi -----------------------------------------------------
     const eskiOzgecmis = adaylar.filter(eskiMi).length;

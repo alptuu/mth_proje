@@ -5,15 +5,16 @@
 const AGIRLIK = { beceri: 60, deneyim: 25, dil: 15 };
 const ILK_LISTE = 50; // İşverenin ilk listede gördüğü aday sayısı
 
-function skorHesapla(aday, ilan) {
+// agirlik yalnızca E7'deki deneme için değişir; gerçek sıralama hep AGIRLIK kullanır.
+function skorHesapla(aday, ilan, agirlik = AGIRLIK) {
   const faktorler = [];
   const eksikler = [];
 
   const eslesen = ilan.beceriler.filter((b) => aday.beceriler.includes(b));
   faktorler.push({
     ad: "Beceri eşleşmesi",
-    puan: (AGIRLIK.beceri * eslesen.length) / ilan.beceriler.length,
-    enFazla: AGIRLIK.beceri,
+    puan: (agirlik.beceri * eslesen.length) / ilan.beceriler.length,
+    enFazla: agirlik.beceri,
     aciklama: `${ilan.beceriler.length} beceriden ${eslesen.length} tanesi eşleşti`,
   });
 
@@ -22,8 +23,8 @@ function skorHesapla(aday, ilan) {
   } else {
     faktorler.push({
       ad: "Deneyim süresi",
-      puan: AGIRLIK.deneyim * Math.min(aday.deneyimYil / ilan.enAzDeneyim, 1),
-      enFazla: AGIRLIK.deneyim,
+      puan: agirlik.deneyim * Math.min(aday.deneyimYil / ilan.enAzDeneyim, 1),
+      enFazla: agirlik.deneyim,
       aciklama: `${aday.deneyimYil} yıl (ilan en az ${ilan.enAzDeneyim} yıl istiyor)`,
     });
   }
@@ -34,8 +35,8 @@ function skorHesapla(aday, ilan) {
     const biliyor = aday.diller.includes(ilan.dil);
     faktorler.push({
       ad: "Dil bilgisi",
-      puan: biliyor ? AGIRLIK.dil : 0,
-      enFazla: AGIRLIK.dil,
+      puan: biliyor ? agirlik.dil : 0,
+      enFazla: agirlik.dil,
       aciklama: biliyor ? `${ilan.dil} belirtilmiş` : `${ilan.dil} belirtilmemiş`,
     });
   }
@@ -45,7 +46,7 @@ function skorHesapla(aday, ilan) {
   const olabilecek = faktorler.reduce((t, f) => t + f.enFazla, 0);
 
   // Bilinmeyen alanlar hiç puan getirmezse en düşük, tam puan getirirse en yüksek skor çıkar.
-  const enCok = AGIRLIK.beceri + AGIRLIK.deneyim + AGIRLIK.dil;
+  const enCok = agirlik.beceri + agirlik.deneyim + agirlik.dil;
 
   return {
     skor: Math.round((100 * toplam) / olabilecek), // sıralamada kullanılır
@@ -95,8 +96,8 @@ function skorMetni(sonuc) {
 }
 
 // Adayları skora göre sıralar. Her öğe: { aday, sonuc }
-function sirala(adaylar, ilan) {
+function sirala(adaylar, ilan, agirlik = AGIRLIK) {
   return adaylar
-    .map((aday) => ({ aday, sonuc: skorHesapla(aday, ilan) }))
+    .map((aday) => ({ aday, sonuc: skorHesapla(aday, ilan, agirlik) }))
     .sort((a, b) => b.sonuc.skor - a.sonuc.skor || a.aday.id.localeCompare(b.aday.id));
 }
