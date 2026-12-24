@@ -39,14 +39,15 @@ const VERI = {
   ],
 
   // İlan metninde aranan ayrımcı ifadeler (küçük harfle). Liste örnektir; gerçek üründe hukuk birimi yönetir.
+  // yasSiniri: ifade ölçüt olsaydı bu yaş ve üstü dışarıda kalırdı (E7, “Bir kelimenin bedeli”).
   // hamMetin yalnızca İK ekranında görünür, adaya temizMetin gösterilir.
   riskliIfadeler: [
-    { ara: "genç", konu: "yaş", neden: "Yaşa göre ayrım", oneri: "Yoğun tempoda birden çok işi takip edebilen" },
+    { ara: "genç", konu: "yaş", yasSiniri: 35, neden: "Yaşa göre ayrım", oneri: "Yoğun tempoda birden çok işi takip edebilen" },
     { ara: "dinamik", konu: "yaş", neden: "Yaşa göre ayrım: çoğu zaman “genç” yerine kullanılır", oneri: "Yoğun tempoda birden çok işi takip edebilen" },
     { ara: "bayan", konu: "cinsiyet", neden: "Cinsiyete göre ayrım", oneri: null },
     { ara: "prezentabl", konu: "dış görünüş", neden: "Dış görünüşe göre ayrım", oneri: "Müşteriyle açık ve saygılı iletişim kurabilen" },
     { ara: "askerliğini tamamlamış", konu: "cinsiyet", neden: "Dolaylı olarak cinsiyete göre ayrım", oneri: null },
-    { ara: "35 yaşını aşmamış", konu: "yaş", neden: "Yaşa göre ayrım", oneri: "En az 5 yıl deneyimli" },
+    { ara: "35 yaşını aşmamış", konu: "yaş", yasSiniri: 35, neden: "Yaşa göre ayrım", oneri: "En az 5 yıl deneyimli" },
   ],
 
   // Veri kalitesi eşikleri (B3 ile aynı). E3 ve E7 buradan okur; değişirse B3 de güncellenir.

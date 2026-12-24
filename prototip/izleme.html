@@ -16,6 +16,11 @@
     .olcut strong { color: var(--ana); }
     .kaynak { font-size: .85rem; color: var(--soluk); margin-top: 10px; }
     .durum-cumlesi { font-size: 1.15rem; font-weight: 600; background: var(--kagit); border-left: 6px solid var(--ana); border-radius: 8px; padding: 14px 18px; margin: 0 0 18px; }
+    .bedel { border: 2px solid var(--ana); }
+    .bedel h2 { font-size: 1.5rem; color: var(--ana); }
+    .noktalar { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 6px; max-width: 520px; }
+    .noktalar i { width: 20px; height: 20px; border-radius: 50%; background: var(--ana); transition: opacity .3s; }
+    .noktalar.olcut-acik i.giden { background: none; border: 2px dashed var(--soluk); opacity: .55; }
     details.kart > summary { cursor: pointer; }
     details.kart > summary h2 { display: inline; }
     details.kart[open] > summary { margin-bottom: 12px; }
@@ -53,6 +58,8 @@
         <div class="gosterge" id="karar-gosterge"></div>
         <div id="karar-durumu"></div></section>
     </div>
+
+    <section class="kart bedel" id="bedel" hidden></section>
 
     <details class="kart" id="b-adillik">
       <summary><h2>Adillik</h2></summary>
@@ -277,6 +284,40 @@
     document.getElementById("adillik-uyari").innerHTML =
       uyarilar.map((u) => `<p class="uyari-kutu">${u}</p>`).join("") +
       `<div class="olcut">${sonuclar.join("<br>")}<br>Ölçüm ilk üç ay haftalık, sonra aylık tekrarlanır (B8).</div>`;
+
+    // --- Bir kelimenin bedeli ----------------------------------------------
+    // Yaş ifadesi ölçüt olsaydı kaç uygun aday görülmeyecekti? Yaş bilgisi kısıtlı tablodan geldiği için yalnızca bu ekranda durur.
+    const yasIfadesi = ilanIfadeleri(ilan).find((r) => r.yasSiniri);
+    if (yasIfadesi) {
+      const bedel = document.getElementById("bedel");
+      const disarida = adaylar.filter((a) => parseInt(denetim(a.id).yasGrubu) >= yasIfadesi.yasSiniri);
+      const uygunlar = adaylar.filter((a) => denetim(a.id).kurulUygun === true);
+      const kayip = uygunlar.filter((a) => disarida.includes(a)).length;
+      bedel.hidden = false;
+      if (disarida.length < EN_KUCUK_GRUP) {
+        bedel.innerHTML = `<h2>Bir kelimenin bedeli</h2><p style="margin:0">“${kacir(yasIfadesi.ara)}” ifadesi ilandan çıkarıldı. Etkisi burada gösterilmiyor, çünkü ${EN_KUCUK_GRUP} kişiden küçük gruplarda yaşa göre sayı vermiyoruz.</p>`;
+      } else {
+        const ad = yasIfadesi.ara[0].toLocaleUpperCase("tr-TR") + yasIfadesi.ara.slice(1);
+        bedel.innerHTML = `
+          <h2>“${kacir(ad)}” kelimesi ${kayip} uygun adaya mal olurdu</h2>
+          <p>İlandaki “${kacir(yasIfadesi.ara)}” ifadesi ölçüt olsaydı ${yasIfadesi.yasSiniri} yaş ve üstü ${disarida.length} aday hiç görülmeyecekti. Bağımsız kurul bu kişilerin ${kayip} tanesini işe uygun bulmuştu.</p>
+          <div class="noktalar" id="noktalar" aria-hidden="true">${uygunlar.map((_, i) => `<i class="${i >= uygunlar.length - kayip ? "giden" : ""}"></i>`).join("")}</div>
+          <p id="nokta-yazi" role="status"></p>
+          <button id="olcut-dugme" aria-pressed="false">İfade ölçüt olsaydı</button>
+          <p class="kaynak">Her nokta, kurulun uygun bulduğu bir adaydır. “${kacir(ad)}” ifadesini ${yasIfadesi.yasSiniri} yaş altı olarak varsaydık; veri sentetiktir.</p>`;
+        const dugme = document.getElementById("olcut-dugme");
+        const yaz = (acik) => {
+          document.getElementById("noktalar").classList.toggle("olcut-acik", acik);
+          dugme.setAttribute("aria-pressed", acik);
+          dugme.textContent = acik ? "Bugünkü hâle dön" : "İfade ölçüt olsaydı";
+          document.getElementById("nokta-yazi").textContent = acik
+            ? `${uygunlar.length} uygun adaydan ${uygunlar.length - kayip} tanesi kalırdı, ${kayip} tanesi görülmezdi.`
+            : `Kurulun uygun bulduğu ${uygunlar.length} adayın hepsi değerlendirmede.`;
+        };
+        dugme.onclick = () => yaz(dugme.getAttribute("aria-pressed") !== "true");
+        yaz(false);
+      }
+    }
 
     // --- Veri kalitesi -----------------------------------------------------
     const eskiOzgecmis = adaylar.filter(eskiMi).length;
