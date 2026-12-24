@@ -50,6 +50,7 @@
         <li><strong>Eski bilgi:</strong> Özgeçmiş <span id="tazelik-esik"></span> günden uzun süredir güncellenmemiş. Skoru düşürmez; adaydan güncel bilgi iste.</li>
       </ul>
       <p id="ozet" style="margin-bottom:0"></p>
+      <p class="uyari-kutu" id="once-ara" style="margin:12px 0 0" hidden></p>
     </section>
 
     <form class="kart" id="filtre">
@@ -137,14 +138,14 @@
       .map((r) => `<tr><td>${kacir(r.ara)}</td><td>${kacir(r.neden)}</td><td>${r.oneri ? "“" + kacir(r.oneri) + "”" : "İfadeyi sil"}</td></tr>`)
       .join("");
 
-    function satir({ aday, sonuc, sira, bakis }) {
+    function satir({ aday, sonuc, sira, aralik, bakis }) {
       const karar = sonKarar(aday.id);
       const bekleyen = bekleyenItirazlar(aday.id);
       const talep = bekleyen.some((i) => i.tur !== "duzeltme") ? "İtiraz var" : bekleyen.length ? "Düzeltme talebi var" : "";
       return `<tr>
         ${bakis ? "" : `<td>${sira}</td>`}
         <td style="white-space:nowrap">${kacir(aday.id)}</td>
-        <td>${skorGizliMi(aday) ? '<span class="etiket">İkinci bakış</span>' : `<strong style="white-space:nowrap">${skorMetni(sonuc)}</strong>`}</td>
+        <td>${skorGizliMi(aday) ? '<span class="etiket">İkinci bakış</span>' : `<strong style="white-space:nowrap">${skorMetni(sonuc)}</strong>${aralik ? siraBandi(aralik, sirali.length) : ""}`}</td>
         <td>${aday.deneyimYil === null ? "Bilinmiyor" : aday.deneyimYil + " yıl"}</td>
         <td>${sonuc.belirsiz ? '<span class="etiket uyari">Bilgi eksik</span>' : "Yok"}</td>
         <td>${kacir(aday.kaynak)}</td>
@@ -155,7 +156,11 @@
     }
 
     // Sıra ve ilk 50 her zaman bütün başvurularla hesaplanır; filtre yalnızca görünen satırları azaltır.
-    const sirali = sirala(ilanAdaylari(ilan.id), ilan).map((s, i) => ({ ...s, sira: i + 1 }));
+    const sirali = sirala(ilanAdaylari(ilan.id), ilan).map((s, i) => ({
+      ...s,
+      sira: i + 1,
+      aralik: s.sonuc.belirsiz ? siraAraligi(s.aday, ilanAdaylari(ilan.id), ilan) : null,
+    }));
     document.getElementById("tazelik-esik").textContent = VERI.esikler.tazelikGun;
     document.getElementById("ozet").textContent =
       `${sirali.length} başvurunun ${sirali.filter((s) => s.sonuc.belirsiz).length} tanesinde bilgi eksik, ${sirali.filter((s) => eskiMi(s.aday)).length} tanesinde bilgi eski.`;
@@ -187,6 +192,15 @@
     const kuradaMi = (s) => kura.includes(s.aday.id);
     document.getElementById("ikinci-bakis").hidden = !kura.length;
     document.getElementById("bakis-sayi").textContent = kura.length;
+    // Eksik bilgisi yüzünden ilk 50 sınırının iki yanına da düşebilen adaylar
+    const sinirda = sirali.filter((s) => s.aralik && s.aralik[0] <= ILK_LISTE && s.aralik[1] > ILK_LISTE);
+    if (sinirda.length) {
+      const kurada = sinirda.filter((s) => skorGizliMi(s.aday)).length;
+      const kutu = document.getElementById("once-ara");
+      kutu.hidden = false;
+      kutu.innerHTML = `<strong>Önce bu adayları ara:</strong> Bilgisi eksik ${sirali.filter((s) => s.aralik).length} adaydan ${sinirda.length} tanesinin ilk 50'ye girip girmemesi yalnızca eksik bilgiye bağlı: ${sinirda.filter((s) => !skorGizliMi(s.aday)).map((s) => s.aday.id).join(", ")}${kurada ? ` ve “İkinci bakış” listesindeki ${kurada} aday` : ""}.`;
+    }
+
     // Kura sırasıyla yazılır; skor sırası skoru ele verirdi.
     document.getElementById("bakis").innerHTML = kura
       .map((id) => satir({ ...sirali.find((s) => s.aday.id === id), bakis: true }))

@@ -41,6 +41,9 @@ a { color: var(--ana); }
 .izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
 .izgara .kart { margin: 0; }
 .sayi { font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sira-araligi { font-size: .82rem; color: var(--soluk); white-space: nowrap; min-width: 84px; }
+.bant { height: 5px; background: var(--ana-acik); border-radius: 3px; margin-top: 3px; }
+.bant span { display: block; height: 100%; min-width: 3px; background: var(--ana); border-radius: 3px; }
 mark { background: var(--uyari-acik); color: var(--uyari); font-weight: 600; padding: 1px 4px; border-radius: 4px; text-decoration: underline; }
 .tablo-kap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }

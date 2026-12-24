@@ -182,6 +182,7 @@
           </div>
           <div style="text-align:right">
             <div class="sayi">${skorMetni(sonuc)} <small>/ 100</small></div>
+            ${sonuc.belirsiz ? siraBandi(siraAraligi(aday, ilanAdaylari(ilan.id), ilan), ilanAdaylari(ilan.id).length) : ""}
             <span class="etiket ${sonuc.belirsiz ? "uyari" : ""}">${sonuc.belirsiz ? "Belirsiz · Teyit Gerekli" : "Tüm Faktörler Biliniyor"}</span>
           </div>
         </div>

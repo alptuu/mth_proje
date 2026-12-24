@@ -75,6 +75,20 @@ function ikinciBakisAdaylari(adaylar, ilan) {
     .slice(0, IKINCI_BAKIS);
 }
 
+// Bilgisi eksik adayın sıra aralığı: eksik bilgi en iyi ve en kötü değeri alsaydı kaçıncı olurdu? Döner: [en iyi, en kötü]
+function siraAraligi(aday, adaylar, ilan) {
+  const yer = (deneyimYil, diller) => {
+    const dolu = { ...aday, deneyimYil: aday.deneyimYil ?? deneyimYil, diller: aday.diller ?? diller };
+    return sirala(adaylar.map((a) => (a.id === aday.id ? dolu : a)), ilan).findIndex((s) => s.aday.id === aday.id) + 1;
+  };
+  return [yer(ilan.enAzDeneyim, [ilan.dil]), yer(0, [])];
+}
+
+// Sıra aralığını yazı ve ince bir bantla gösterir.
+function siraBandi([enIyi, enKotu], toplam) {
+  return `<div class="sira-araligi">Sıra: ${enIyi}–${enKotu}<div class="bant" aria-hidden="true"><span style="margin-left:${(100 * (enIyi - 1)) / toplam}%;width:${(100 * (enKotu - enIyi + 1)) / toplam}%"></span></div></div>`;
+}
+
 // Ekranda gösterilecek skor: bilgi eksikse aralık ("75–100"), değilse tek puan.
 function skorMetni(sonuc) {
   return sonuc.belirsiz ? `${sonuc.enDusuk}–${sonuc.enYuksek}` : String(sonuc.skor);
