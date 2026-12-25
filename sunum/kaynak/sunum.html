@@ -26,8 +26,10 @@ td:first-child { font-weight:600; }
 
 .kapak { background:var(--aday); color:#fff; justify-content:flex-end; padding-bottom:72px; }
 .kapak h1 { font-size:76px; line-height:1.06; margin-bottom:22px; }
-.kapak .soz { font-size:30px; line-height:1.35; max-width:820px; margin-bottom:96px; }
-.kapak .kunye { display:flex; justify-content:space-between; align-items:flex-end; font-size:20px; line-height:1.5; border-top:1px solid rgba(255,255,255,.4); padding-top:22px; }
+.kapak .soz { font-size:30px; line-height:1.35; max-width:820px; margin-bottom:72px; }
+.kapak .uyeler { list-style:none; }
+.kapak .uyeler li { display:grid; grid-template-columns:230px auto; font-variant-numeric:tabular-nums; }
+.kapak .kunye { display:flex; justify-content:space-between; align-items:flex-start; font-size:20px; line-height:1.5; border-top:1px solid rgba(255,255,255,.4); padding-top:22px; }
 
 .cevap { font-size:88px; font-weight:700; color:var(--aday); line-height:1; margin-bottom:22px; }
 .buyuk { font-size:25px; line-height:1.42; }
@@ -65,8 +67,14 @@ td:first-child { font-weight:600; }
   <h1>İşKöprüsü:<br>Akıllı Ön Eleme</h1>
   <p class="soz">Başvuruları sıralar, nedenini gösterir, kararı insana bırakır.</p>
   <div class="kunye">
-    <div><b>Alptuğ, Umut, Eren, Bilgisu, Berya</b><br>Vaka B · İz A: Ürün Deneyimi ve Prototip</div>
-    <div style="text-align:right">Yapay Zeka için Veri Yönetişimi ve Etik Çerçeveler<br>Ümit Erdem Saltan · 2026-27 Güz</div>
+    <ul class="uyeler">
+      <li><b>Alptuğ Bozkurt</b><span>231401060</span></li>
+      <li><b>Umut Berk Karakurt</b><span>231401045</span></li>
+      <li><b>Eren Köse</b><span>221401049</span></li>
+      <li><b>Bilgisu Cempel</b><span>241401604</span></li>
+      <li><b>Berya Koç</b><span>231401034</span></li>
+    </ul>
+    <div style="text-align:right">Yapay Zeka için Veri Yönetişimi ve Etik Çerçeveler<br>Ümit Erdem Saltan · 2026-27 Güz<br>Vaka B · İz A: Ürün Deneyimi ve Prototip</div>
   </div>
 </section>
 
