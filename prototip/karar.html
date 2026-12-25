@@ -15,6 +15,7 @@
     <select id="secici"></select>
     <p id="skor" style="margin-top:14px"></p>
     <div id="bekleyen"></div>
+    <div id="duzeltme"></div>
     <form class="kart" id="form">
       <p id="rol" style="margin-top:0"></p>
       <fieldset>
@@ -26,7 +27,8 @@
       <label class="secim" id="gecersiz-satiri"><input type="checkbox" id="gecersiz"> Yapay zekanın skoruna katılmıyorum, geçersiz kılıyorum</label>
       <label for="gerekce">Gerekçe (zorunlu)</label>
       <textarea id="gerekce" required aria-describedby="gerekce-not"></textarea>
-      <p class="alt" id="gerekce-not" style="margin:4px 0 0">En az 20 karakter. Aday bu gerekçeyi kendi ekranında aynen görür.</p>
+      <p class="alt" id="gerekce-not" style="margin:4px 0 0">En az 20 karakter ve 3 farklı kelime. Aday bu gerekçeyi kendi ekranında aynen görür.</p>
+      <div id="ifade-uyarisi" role="alert"></div>
       <button>Kararı kaydet</button>
     </form>
     <section class="kart"><h2>Karar geçmişi</h2><div id="gecmis"></div></section>
@@ -37,20 +39,19 @@
   <script src="ortak/depo.js"></script>
   <script src="ortak/kabuk.js"></script>
   <script>
-    const aday = adaySecici(document.getElementById("secici"));
+    let aday = adaySecici(document.getElementById("secici"));
     const ilan = adayinIlani(aday);
-    const sonuc = skorHesapla(aday, ilan);
+    let sonuc = skorHesapla(aday, ilan);
     let gizli = skorGizliMi(aday);
     function skoruYaz() {
       document.getElementById("gecersiz-satiri").hidden = gizli; // görülmeyen skor geçersiz kılınamaz
       document.getElementById("skor").innerHTML = gizli
         ? `İlan: ${kacir(ilan.baslik)}. <span class="etiket">İkinci bakış</span> Bu aday kurayla seçildi; skoru kararından sonra görünür. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Başvuru bilgileri</a>`
-        : skorYazisi;
+        : `İlan: ${kacir(ilan.baslik)}. Skor: <strong>${skorMetni(sonuc)}</strong>${sonuc.belirsiz ? " (bilinmiyor: " + kacir(sonuc.eksikler.join(", ")) + ")" : ""}. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Neden bu skor?</a>`;
     }
-    const skorYazisi =
-      `İlan: ${kacir(ilan.baslik)}. Skor: <strong>${skorMetni(sonuc)}</strong>${sonuc.belirsiz ? " (bilinmiyor: " + kacir(sonuc.eksikler.join(", ")) + ")" : ""}. <a href="aday.html?aday=${encodeURIComponent(aday.id)}">Neden bu skor?</a>`;
 
     const EN_AZ_GEREKCE = 20;
+    const EN_AZ_KELIME = 3;
 
     // Karara itiraz edildiyse yeni kararı, ilk kararı veren değil İnsan Denetimi Sorumlusu verir.
     function kararRolu() {
@@ -67,21 +68,110 @@
       document.getElementById("rol").innerHTML = `Bu karar <strong>${kararRolu()}</strong> rolüyle kaydedilir.`;
     }
 
+    // Düzeltme talebi: doğru değeri adayın yazdığından makine çıkarmaz, inceleyen insan girer.
+    const DUZELTME_ALANLARI = {
+      "Deneyim süresi": {
+        alan: "deneyimYil",
+        girdi: () => `<label for="yeni-deger">Doğru deneyim süresi (yıl)</label>
+          <input type="number" id="yeni-deger" min="0" max="60" required value="${aday.deneyimYil ?? ""}">`,
+        oku: () => Number(document.getElementById("yeni-deger").value),
+      },
+      "Dil bilgisi": {
+        alan: "diller",
+        girdi: () => `<label class="secim"><input type="checkbox" id="yeni-dil" ${aday.diller?.includes(ilan.dil) ? "checked" : ""}> ${kacir(ilan.dil)} biliyor</label>`,
+        oku: () => [...(aday.diller || []).filter((d) => d !== ilan.dil), ...(document.getElementById("yeni-dil").checked ? [ilan.dil] : [])],
+      },
+      "Beceri listesi": {
+        alan: "beceriler",
+        girdi: () => ilan.beceriler.map((b) => `<label class="secim"><input type="checkbox" name="yeni-beceri" value="${kacir(b)}" ${aday.beceriler.includes(b) ? "checked" : ""}> ${kacir(b)}</label>`).join(""),
+        oku: () => [...aday.beceriler.filter((b) => !ilan.beceriler.includes(b)), ...[...document.querySelectorAll("[name=yeni-beceri]:checked")].map((k) => k.value)],
+      },
+    };
+
+    function duzeltmeyiYaz() {
+      const kutu = document.getElementById("duzeltme");
+      const talepler = bekleyenItirazlar(aday.id).filter((i) => DUZELTME_ALANLARI[i.duzeltmeAlani]);
+      const onaylananlar = talepler.map(talebinDuzeltmesi).filter(Boolean);
+      const talep = talepler.find((i) => !talebinDuzeltmesi(i)); // birden fazlaysa sırayla
+
+      kutu.innerHTML =
+        onaylananlar.map((d) => `<section class="kart" role="status">
+          <h2>${kacir(d.alanAdi)} düzeltildi</h2>
+          <p>${kacir(degerYaz(d.eski))} → <strong>${kacir(degerYaz(d.yeni))}</strong></p>
+          ${d.ikinciBakis ? "" : `<p class="sayi">${kacir(d.eskiSkor)} → ${kacir(d.yeniSkor)} <small>puan</small></p>`}
+          <p style="margin-bottom:0">Sıralama yeni bilgiyle hesaplanıyor. Talebi yanıtlamak için aşağıda yeni kararını yaz.</p>
+        </section>`).join("") +
+        (talep ? `<form class="kart" id="duzeltme-formu">
+          <h2>Düzeltme talebi: ${kacir(talep.duzeltmeAlani)}</h2>
+          <p>Kayıttaki değer: <strong>${kacir(degerYaz(aday[DUZELTME_ALANLARI[talep.duzeltmeAlani].alan]))}</strong>. Bu onay <strong>İnsan Denetimi Sorumlusu</strong> rolüyle kaydedilir.</p>
+          ${DUZELTME_ALANLARI[talep.duzeltmeAlani].girdi()}
+          <label class="secim" style="margin-top:12px"><input type="checkbox" required> Bilgiyi adayın belgesiyle karşılaştırdım</label>
+          <button>Düzeltmeyi onayla</button>
+          <p class="alt" style="margin:8px 0 0">Doğrulayamıyorsan onaylama; nedenini aşağıdaki karar gerekçesine yaz.</p>
+        </form>` : "");
+
+      if (!talep) return;
+      document.getElementById("duzeltme-formu").onsubmit = (olay) => {
+        olay.preventDefault();
+        const { alan, oku } = DUZELTME_ALANLARI[talep.duzeltmeAlani];
+        const yeni = oku();
+        const yeniSonuc = skorHesapla({ ...aday, [alan]: yeni }, ilan);
+        depoEkle("duzeltmeler", {
+          adayId: aday.id,
+          talepTarihi: talep.tarih, // hangi talebe ait olduğu
+          alan,
+          alanAdi: talep.duzeltmeAlani,
+          eski: aday[alan],
+          yeni,
+          eskiSkor: skorMetni(sonuc),
+          yeniSkor: skorMetni(yeniSonuc),
+          ikinciBakis: gizli, // skor gizliyken onaylandıysa eski ve yeni skor kartta da yazmaz
+          rol: "İnsan Denetimi Sorumlusu",
+        });
+        aday = adayBul(aday.id);
+        sonuc = yeniSonuc;
+        gizli = skorGizliMi(aday);
+        skoruYaz();
+        duzeltmeyiYaz();
+      };
+    }
+
     function gecmisiYaz() {
       const kararlar = depoOku().kararlar.filter((k) => k.adayId === aday.id);
       document.getElementById("gecmis").innerHTML = kararlar.length
-        ? "<ul>" + kararlar.map((k) => `<li><strong>${KARAR_ADLARI[k.karar]}</strong>, ${kacir(k.rol || "İşveren yetkilisi")}${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}${k.ikinciBakis ? " (skor görülmeden)" : ""}, ${tarihYaz(k.tarih)}: ${kacir(k.gerekce)}</li>`).join("") + "</ul>"
+        ? "<ul>" + kararlar.map((k) => `<li><strong>${KARAR_ADLARI[k.karar]}</strong>, ${kacir(k.rol || "İşveren yetkilisi")}${k.gecersizKildi ? " (skor geçersiz kılındı)" : ""}${k.ikinciBakis ? " (skor görülmeden)" : ""}${k.ifadeUyarisi?.length ? ` (ifade uyarısına rağmen: ${kacir(k.ifadeUyarisi.join(", "))})` : ""}, ${tarihYaz(k.tarih)}: ${kacir(k.gerekce)}</li>`).join("") + "</ul>"
         : "<p>Bu aday için henüz karar verilmedi.</p>";
     }
 
     const gerekce = document.getElementById("gerekce");
-    gerekce.oninput = () => gerekce.setCustomValidity("");
+    const ifadeUyarisi = document.getElementById("ifade-uyarisi");
+    gerekce.oninput = () => {
+      gerekce.setCustomValidity("");
+      ifadeUyarisi.innerHTML = ""; // metin değişti, eski onay geçersiz
+    };
+
+    function gerekceHatasi(metin) {
+      if (metin.length < EN_AZ_GEREKCE) return `Gerekçe en az ${EN_AZ_GEREKCE} karakter olmalı.`;
+      const kelimeler = new Set(metin.toLocaleLowerCase("tr-TR").match(/\p{L}+/gu));
+      return kelimeler.size < EN_AZ_KELIME ? `Gerekçe en az ${EN_AZ_KELIME} farklı kelime içermeli.` : "";
+    }
 
     document.getElementById("form").onsubmit = (olay) => {
       olay.preventDefault();
-      if (gerekce.value.trim().length < EN_AZ_GEREKCE) {
-        gerekce.setCustomValidity(`Gerekçe en az ${EN_AZ_GEREKCE} karakter olmalı.`);
+      const hata = gerekceHatasi(gerekce.value.trim());
+      if (hata) {
+        gerekce.setCustomValidity(hata);
         gerekce.reportValidity();
+        return;
+      }
+      // Ayrımcı olabilecek ifade: engellemez, ama durdurup düşündürür. Yine de kaydedilirse uyarı kayda geçer.
+      const ifadeler = gerekceIfadeleri(gerekce.value);
+      if (ifadeler.length && !document.getElementById("ifade-onayi")?.checked) {
+        ifadeUyarisi.innerHTML = `<div class="uyari-kutu" style="margin:12px 0 0">
+          <strong>Gerekçen ayrımcı bir ifade içeriyor olabilir.</strong>
+          <ul>${ifadeler.map((i) => `<li>“${kacir(i.ifade)}” (${kacir(i.konu)})</li>`).join("")}</ul>
+          Kararını işin gerektirdiği beceri, deneyim ya da dil üzerinden açıkla.
+          <label class="secim"><input type="checkbox" id="ifade-onayi"> Bu ifade ayrım amacı taşımıyor; uyarının kayda geçeceğini biliyorum</label></div>`;
         return;
       }
       depoEkle("kararlar", {
@@ -93,15 +183,19 @@
         karar: document.querySelector("[name=karar]:checked").value,
         gecersizKildi: document.getElementById("gecersiz").checked,
         gerekce: gerekce.value.trim(),
+        ifadeUyarisi: [...new Set(ifadeler.map((i) => i.konu))],
       });
       olay.target.reset();
+      ifadeUyarisi.innerHTML = "";
       gizli = skorGizliMi(aday);
       skoruYaz();
       bekleyeniYaz();
+      duzeltmeyiYaz();
       gecmisiYaz();
     };
     skoruYaz();
     bekleyeniYaz();
+    duzeltmeyiYaz();
     gecmisiYaz();
   </script>
 </body>

@@ -83,52 +83,60 @@
       })
       .join("");
 
-    // Özet cümlesini adayın yapısal alanlarıyla çapraz kontrol edip kaynağını göster
+    // Özet cümlesindeki beceri, süre ve dil iddialarını adayın kaydıyla karşılaştırır.
+    // “Ekip yönetmiş” gibi başka iddiaları tanıyamaz; bu yüzden “doğrulandı” demez, “kayıtla uyumlu” der.
+    const BILINEN_BECERILER = [...new Set(VERI.ilanlar.flatMap((i) => i.beceriler))];
+    const BILINEN_DILLER = [...new Set([...VERI.ilanlar.map((i) => i.dil), ...VERI.adaylar.flatMap((a) => a.diller || [])])];
+    const SAYILAR = { bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yirmi: 20, otuz: 30 };
+
+    // Terim cümlede geçiyor mu? Kısaltma (SQL, SAP) büyük harfiyle ve tek başına aranır; yoksa “sapma” SAP sayılırdı.
+    // Diğerlerinde kelimenin başı yeter: “istatistiksel” İstatistik sayılır.
+    function gecer(cumle, terim) {
+      const kisaltma = terim === terim.toLocaleUpperCase("tr-TR");
+      if (kisaltma) return new RegExp(`(?<!\\p{L})${terim}(?!\\p{L})`, "u").test(cumle);
+      return new RegExp(`(?<!\\p{L})${terim.toLocaleLowerCase("tr-TR")}`, "u").test(cumle.toLocaleLowerCase("tr-TR"));
+    }
+
+    // “4 yıl”, “dört yıllık”, “on altı yıldır” → sayı; süre yoksa null
+    function yilBul(cumle) {
+      const rakam = cumle.match(/(\d+)\s*yıl/);
+      if (rakam) return Number(rakam[1]);
+      const kelimeler = cumle.split(/\s+/);
+      let i = kelimeler.findIndex((k) => k.startsWith("yıl")) - 1;
+      let toplam = 0;
+      for (; i >= 0 && SAYILAR[kelimeler[i]]; i--) toplam += SAYILAR[kelimeler[i]];
+      return toplam || null;
+    }
+
     function ozetKaynagiBul(cumle) {
       const kucuk = cumle.toLocaleLowerCase("tr-TR");
-      const bulunanBeceriler = aday.beceriler.filter((b) => kucuk.includes(b.toLocaleLowerCase("tr-TR")));
-      const eksikIlanBecerisi = eksikBeceriler.filter((b) => kucuk.includes(b.toLocaleLowerCase("tr-TR")));
+      const beceriler = BILINEN_BECERILER.filter((b) => gecer(cumle, b));
+      const diller = BILINEN_DILLER.filter((d) => gecer(cumle, d));
+      const yil = yilBul(kucuk);
+      const celiskiler = [];
 
-      if (kucuk.includes("bulunamadı") || kucuk.includes("belirtilmemiş") || eksikIlanBecerisi.length > 0) {
-        return {
-          kaynak: `İlan–Beceri karşılaştırması (${eksikIlanBecerisi.join(", ") || "eksik alan"})`,
-          durum: "Eksik bilgi bildirimi",
-          uyari: false,
-        };
+      if (/bulunamadı|belirtilmemiş/.test(kucuk)) {
+        // Cümle “bilgi yok” diyor: kayıtta gerçekten yok mu?
+        celiskiler.push(...beceriler.filter((b) => aday.beceriler.includes(b)));
+        celiskiler.push(...diller.filter((d) => aday.diller?.includes(d)));
+        if (kucuk.includes("yabancı dil") && aday.diller?.length) celiskiler.push(aday.diller.join(", "));
+        if (/deneyim (yıl|süre)/.test(kucuk) && aday.deneyimYil !== null) celiskiler.push(`${aday.deneyimYil} yıl deneyim`);
+        return celiskiler.length
+          ? { kaynak: `Kayıtta var: ${celiskiler.join(", ")}`, durum: "Kayıtla çelişiyor, kontrol edin", uyari: true }
+          : { kaynak: "Aday kaydındaki boş ya da eşleşmeyen alanlar", durum: "Eksik bilgi bildirimi", uyari: false };
       }
-      if (bulunanBeceriler.length > 0) {
-        return {
-          kaynak: `${aday.kaynak} · Beceriler (${bulunanBeceriler.join(", ")})`,
-          durum: "Kaynakla doğrulandı",
-          uyari: false,
-        };
+
+      celiskiler.push(...beceriler.filter((b) => !aday.beceriler.includes(b)));
+      celiskiler.push(...diller.filter((d) => !aday.diller?.includes(d)));
+      if (yil !== null && yil !== aday.deneyimYil) celiskiler.push(`${yil} yıl (kayıtta: ${degerYaz(aday.deneyimYil)})`);
+      if (celiskiler.length) {
+        return { kaynak: `Kayıtta yok: ${celiskiler.join(", ")}`, durum: "Kayıtla çelişiyor, kontrol edin", uyari: true };
       }
-      if (kucuk.includes("yıl") || kucuk.includes("deneyim")) {
-        if (aday.deneyimYil !== null) {
-          return {
-            kaynak: `${aday.kaynak} · Deneyim süresi (${aday.deneyimYil} yıl)`,
-            durum: "Kaynakla doğrulandı",
-            uyari: false,
-          };
-        }
-        return {
-          kaynak: "Deneyim alanı özgeçmişte boş (null)",
-          durum: "Doğrulanamadı — ham özgeçmişten kontrol edin",
-          uyari: true,
-        };
-      }
-      if (Array.isArray(aday.diller) && aday.diller.some((d) => kucuk.includes(d.toLocaleLowerCase("tr-TR")))) {
-        return {
-          kaynak: `${aday.kaynak} · Dil bilgisi (${aday.diller.join(", ")})`,
-          durum: "Kaynakla doğrulandı",
-          uyari: false,
-        };
-      }
-      return {
-        kaynak: `${aday.kaynak} · Serbest metin (otomatik eşleşmedi)`,
-        durum: "Doğrulanamadı — model uydurmuş olabilir, kontrol edin",
-        uyari: true,
-      };
+
+      const uyanlar = [...beceriler, ...diller, ...(yil === null ? [] : [`${yil} yıl deneyim`])];
+      return uyanlar.length
+        ? { kaynak: `${aday.kaynak} · ${uyanlar.join(", ")}`, durum: "Kayıtla uyumlu", uyari: false }
+        : { kaynak: `${aday.kaynak} · Serbest metin (kayıtta karşılığı yok)`, durum: "Doğrulanamadı, model uydurmuş olabilir", uyari: true };
     }
 
     const ozetHtml = aday.ozet
@@ -147,7 +155,7 @@
           })
           .join("") +
         `</ol>`
-      : `<p class="uyari-kutu" style="margin-bottom:0">Bu aday için yapay zeka özeti henüz üretilmedi. Karar verirken yukarıdaki yapısal faktörleri ve ham özgeçmişi esas alın.</p>`;
+      : `<p class="uyari-kutu" style="margin-bottom:0">${depoOku().duzeltmeler.some((d) => d.adayId === aday.id) ? "Bu adayın bilgisi düzeltildi. Eski özet önceki bilgiye göre yazıldığı için kaldırıldı." : "Bu aday için yapay zeka özeti henüz üretilmedi."} Karar verirken yukarıdaki yapısal faktörleri ve ham özgeçmişi esas alın.</p>`;
 
     const okulNotu = aday.okul
       ? `Ham değer "${kacir(aday.okulHam)}" → MDM ana verisi "${kacir(aday.okul)}" (yalnızca standartlaştırma amaçlı, skora 0 etki).`
@@ -235,7 +243,7 @@
       <section class="kart">
         <h2>Yapay zeka özeti (Skordan bağımsızdır)</h2>
         <p class="uyari-kutu" style="margin-bottom:14px">
-          <strong>Dikkat · Halüsinasyon kontrolü:</strong> Bu özet bulut dil modeli tarafından <em>maskelenmiş</em> özgeçmiş metninden üretilir ve yukarıdaki skoru hesaplamaz. Dil modeli özgeçmişte olmayan bir bilgiyi uydurabilir; her cümlenin altındaki kaynak doğrulama etiketini kontrol edin.
+          <strong>Dikkat · Halüsinasyon kontrolü:</strong> Bu özet bulut dil modeli tarafından <em>maskelenmiş</em> özgeçmiş metninden üretilir ve yukarıdaki skoru hesaplamaz. Dil modeli özgeçmişte olmayan bir bilgiyi uydurabilir; her cümlenin altındaki etiketi kontrol edin. Etiket yalnızca beceri, süre ve dil bilgisini kayıtla karşılaştırır; “ekip yönetti” gibi diğer iddiaları özgeçmişten siz doğrulayın.
         </p>
         ${ozetHtml}
         <p class="alt" style="margin:12px 0 0;font-size:.88rem">

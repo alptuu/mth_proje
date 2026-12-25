@@ -25,8 +25,8 @@ Ardından <http://localhost:8000/prototip/> adresine gidin.
 2. **Sıralama:** İşveren, ilanı seçer ve başvuruyu listede görür.
 3. **Neden bu skor?** İşveren, skoru oluşturan faktörleri ve özeti inceler.
 4. **Karar:** İşveren gerekçesini yazarak karar verir; skoru geçersiz kılabilir.
-5. **Başvurum ve itiraz:** Aday sonucu görür ve itiraz eder.
-6. **İtirazın yanıtı:** İnsan Denetimi Sorumlusu itirazı okur ve yeni kararı yazar; aday “Yanıtlandı” durumunu görür.
+5. **Başvurum ve itiraz:** Aday sonucu görür; itiraz eder ya da eksik bilgisinin düzeltilmesini ister.
+6. **İtirazın yanıtı:** İnsan Denetimi Sorumlusu talebi okur, düzeltmeyi onaylarsa skor yeniden hesaplanır, sonra yeni kararı yazar; aday “Yanıtlandı” durumunu görür.
 7. **İzleme paneli:** Yönetim kararları ve itirazları görür.
 
 Kayıtlar yalnızca kullandığınız tarayıcıda (`localStorage`) durur. Giriş ekranındaki düğmeyle sıfırlanır.

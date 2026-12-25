@@ -3,7 +3,7 @@
 const ANAHTAR = "iskoprusu-v2";
 
 function depoOku() {
-  const bos = { basvurular: [], kararlar: [], itirazlar: [] };
+  const bos = { basvurular: [], kararlar: [], itirazlar: [], duzeltmeler: [] };
   try {
     return { ...bos, ...JSON.parse(localStorage.getItem(ANAHTAR) || "{}") };
   } catch {
@@ -21,9 +21,21 @@ function depoSifirla() {
   localStorage.removeItem(ANAHTAR);
 }
 
-// Hazır sentetik adaylar + E2 ekranından eklenen başvurular
+// Hazır sentetik adaylar + E2 ekranından eklenen başvurular. Onaylanan düzeltmeler (E5) burada işlenir;
+// böylece bütün ekranlar aynı güncel bilgiyi görür. İlk kayıt değişmez, eski değer düzeltme kaydında durur.
 function tumAdaylar() {
-  return [...VERI.adaylar, ...depoOku().basvurular];
+  const depo = depoOku();
+  return [...VERI.adaylar, ...depo.basvurular].map((aday) => {
+    const duzeltmeler = depo.duzeltmeler.filter((d) => d.adayId === aday.id);
+    if (!duzeltmeler.length) return aday;
+    const yeniDegerler = Object.fromEntries(duzeltmeler.map((d) => [d.alan, d.yeni]));
+    return { ...aday, ...yeniDegerler, ozet: null }; // özet eski bilgiye göre yazılmıştı, artık gösterilmez
+  });
+}
+
+// Bir düzeltme talebi onaylandıysa onun kaydı
+function talebinDuzeltmesi(itiraz) {
+  return depoOku().duzeltmeler.find((d) => d.adayId === itiraz.adayId && d.talepTarihi === itiraz.tarih);
 }
 
 function adayBul(id) {
@@ -42,6 +54,12 @@ function adayinIlani(aday) {
 function ilanIfadeleri(ilan) {
   const metin = ilan.hamMetin.toLocaleLowerCase("tr-TR");
   return VERI.riskliIfadeler.filter((r) => metin.includes(r.ara));
+}
+
+// Karar gerekçesinde ayrımcı olabilecek ifadeler. Döner: [{ konu, ifade }]
+function gerekceIfadeleri(gerekce) {
+  const metin = gerekce.toLocaleLowerCase("tr-TR");
+  return VERI.gerekceIfadeleri.flatMap(({ konu, desen }) => [...metin.matchAll(desen)].map((e) => ({ konu, ifade: e[0] })));
 }
 
 // Özgeçmişin kaç gün önce güncellendiği (ölçüm gününe göre)

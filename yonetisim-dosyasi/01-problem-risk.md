@@ -2,52 +2,43 @@
 
 ## Hangi karar, kimler etkileniyor?
 
-İşKöprüsü’nün **Akıllı Ön Eleme** özelliği, yoğun başvuru alan iş ilanlarında işverenlere karar desteği sunmak için tasarlanmıştır. Sistem, başvuruları ilan gereksinimlerine (beceri %60, deneyim %25, dil %15) göre sabit kurallarla önceliklendirir ve kişisel verileri maskelenmiş özgeçmiş metinlerinden 5 cümlelik özet üretir. **Sistem hiçbir adayı otomatik olarak elemez ve işe alım kararı vermez;** yalnızca işverenin inceleme sırasını düzenler. İlk 50 sıralaması dışındaki başvurular “daha düşük uygunluk” olarak değil, erişilebilir bir **“henüz incelenmedi”** havuzunda tutulur.
+İşKöprüsü'nün **Akıllı Ön Eleme** özelliği, çok başvuru alan ilanlarda işverene karar desteği sunar. Başvuruları sabit kurallarla sıralar (beceri %60, deneyim %25, dil %15) ve maskelenmiş özgeçmişten beş cümlelik özet üretir. **Hiçbir adayı elemez ve işe alım kararı vermez;** yalnızca inceleme sırasını düzenler. İlk 50 dışındaki başvurular “daha düşük uygunluk” değil, **“henüz incelenmedi”** listesinde durur.
 
 | Kişi ya da grup | Nasıl etkileniyor? | En kötü sonuç |
 |---|---|---|
-| **İş arayan adaylar** | Başvurularının öncelik sırası belirlenir; maskeli özgeçmişlerinden özet üretilir ve insan incelemesine sunulur. | İlan gereksinimlerini karşılamasına rağmen özgeçmiş formatı, ayrıştırma hatası veya özet halüsinasyonu nedeniyle görünürlüğünü kaybetmesi ve mülakat fırsatını kaçırması. |
-| **Eksik/eski verili veya az temsil edilen aday grupları** | Deneyim veya dil alanı ayrıştırılamayan (`null`), özgeçmişi eski olan ya da dolaylı değişkenlerden (askerlik, okul adı, kariyer boşluğu, yaş) etkilenebilecek adaylar farklı biçimde sıralanma riski taşır. | Eksik alanın sıfır sayılması ya da dolaylı yanlılık nedeniyle belirli cinsiyet, yaş veya meslek gruplarının sistematik olarak mülakat fırsatından dışlanması (ayrımcı etki). |
-| **İşverenler ve İK uzmanları** | Başvuru sıralamasını, faktör kırılımını ve 5 cümlelik özeti görerek nihai işe alım kararını verirler. | **Otomasyon yanlılığı** nedeniyle skoru ve özeti sorgulamadan onaylamaları; hatalı bir özet cümlesine dayanarak nitelikli adayı reddetmeleri veya 6701 sayılı Kanun / KVKK kapsamında hukuki sorumlulukla karşılaşmaları. |
-| **İşKöprüsü platform yönetimi ve ürün ekibi** | Sistemi geliştirir, yayımlar, izler ve işverenlerle adaylara karşı güvenilirlik yükümlülüğü taşır. | Yanlılık, gizlilik ihlali (maskesiz veri aktarımı) veya kanıtlanamayan “tarafsız işe alım” iddiası nedeniyle düzenleyici yaptırım, itibar kaybı ve sistemin durdurulması. |
+| **İş arayan adaylar** | Başvurularının inceleme sırası belirlenir, özgeçmişlerinden özet üretilir. | İlana uygun olduğu hâlde, okuma hatası ya da uydurma bir özet cümlesi yüzünden görünmez olmak. |
+| **Bilgisi eksik ya da az temsil edilen adaylar** | Deneyimi okunamayan, özgeçmişi eski olan ya da kariyerine ara veren adaylar farklı sıralanabilir. | Belirli bir cinsiyet ya da yaş grubunun sistematik olarak geride kalması. |
+| **İşverenler ve İK uzmanları** | Sıralamayı, skorun nedenini ve özeti görüp kararı verirler. | **Otomasyon yanlılığı:** skoru sorgulamadan onaylamak, ayrımcılık ya da KVKK sorumluluğuyla karşılaşmak. |
+| **İşKöprüsü** | Sistemi geliştirir, yayımlar ve izler. | Yanlılık, veri sızıntısı ya da kanıtlanamayan “tarafsız” iddiası yüzünden yaptırım ve itibar kaybı. |
 
 ## AB Yapay Zeka Yasası'na göre risk sınıfı ve gerekçesi
 
-Akıllı Ön Eleme sistemi, **AB Yapay Zeka Yasası (Tüzük 2024/1689) Madde 6 ve Ek III, bent 4(a)** (“İstihdam, çalışan yönetimi ve serbest mesleğe erişim: iş başvurularının taranması, filtrelenmesi ve adayların değerlendirilmesi”) kapsamında **Yüksek Riskli** yapay zeka sistemidir.
+Sistem **yüksek risklidir** (Tüzük 2024/1689, md. 6 ve Ek III, bent 4(a): iş başvurularının taranması ve adayların değerlendirilmesi).
 
-- **Neden yüksek riskli?** Risk sınıfını kullanılan tekniğin karmaşıklığı değil, **kullanım amacı ve temel haklara etkisi** belirler. İlk sürümde sabit kurallı skorlama ve maskeli bulut dil modeli (özetleme) kullanılsa dahi, çıktılar bireylerin çalışma hakkına ve istihdama erişimine doğrudan etki ettiği için sistem “sadece bir sıralama puanı” sayılarak minimal risk altına indirilemez.
-- **Kapsam ve yerel mevzuat bağlantısı:** İşKöprüsü’nün çıktılarının AB’deki bir işveren veya aday için kullanılması hâlinde AB Yapay Zeka Yasası doğrudan uygulanır (md. 2). Türkiye’de ise **6698 sayılı KVKK Madde 11** (münhasıran otomatik sistemlerle analiz sonucu aleyhe çıkan sonuca itiraz hakkı), **KVKK Etken Yapay Zekâ Sistemlerine İlişkin Rehber (Mart 2026)** (insan gözetimi, izlenebilirlik ve rol dağılımı) ile **6701 sayılı TİHEK Kanunu** (istihdamda ayrımcılık yasağı) yüksek risk yönetişimiyle paralel yükümlülükler doğurur.
-
-### Sağlayıcı ve uygulayıcı sorumluluk ayrımı
-
-AB Yapay Zeka Yasası ve kurum içi yönetişim açısından **İşKöprüsü** ile sistemi kullanan **işveren şirketlerin** sorumlulukları ayrıdır:
+- **Neden?** Risk sınıfını tekniğin karmaşıklığı değil, **kullanım amacı** belirler. Skor basit bir kural olsa da kişinin işe erişimini etkiler; “yalnızca bir sıralama” denerek düşük riskli sayılamaz.
+- **Türkiye'de ne geçerli?** Yasa, sistem AB'deki bir işveren ya da aday için kullanılırsa uygulanır (md. 2). Türkiye'de KVKK md. 11 (otomatik analiz sonucuna itiraz), 6701 sayılı Kanun (istihdamda ayrımcılık yasağı) ve KVKK'nın Etken Yapay Zekâ Sistemlerine İlişkin Rehberi (Mart 2026) benzer yükümlülükler getirir.
 
 | Hukuki rol | Kim? | Temel yükümlülükler |
 |---|---|---|
-| **Sağlayıcı (Provider)** | **İşKöprüsü** | Yaşam döngüsü boyunca risk yönetimi (md. 9), veri yönetişimi ve yanlılık denetimi (md. 10), teknik dokümantasyon ve model kartı (md. 11), otomatik karar/olay kayıt altyapısı (md. 12), şeffaflık ve kullanım talimatları (md. 13), insan gözetimi tasarım arayüzleri (md. 14), doğruluk/güvenlik (md. 15), piyasa sonrası izleme (md. 72) ve ciddi olay bildirimi (md. 73). KVKK kapsamında kendi platform süreçlerinde veri sorumlusu; özgeçmiş metnini özetleyen bulut dil modeli sağlayıcısı ise **veri işleyen** konumundadır. |
-| **Uygulayıcı (Deployer)** | **İşveren şirketler (İK ekipleri)** | Sistemi kullanım talimatlarına uygun ve yalnızca karar desteği olarak kullanmak (md. 26), yetkin personel ile anlamlı insan gözetimi sağlamak, otomasyon yanlılığına düşmeden her karara gerekçe yazmak, karar ve itiraz kayıtlarını en az **6 ay** saklamak (md. 26), ilanda ayrımcı ifade kullanmamak ve adayları yapay zeka kullanımı hakkında bilgilendirmek (md. 50 ve KVKK md. 10–11). |
+| **Sağlayıcı** | İşKöprüsü | Risk yönetimi (md. 9), veri yönetişimi (md. 10), dokümantasyon (md. 11), kayıt (md. 12), şeffaflık (md. 13), insan gözetimi tasarımı (md. 14), izleme (md. 72) ve ciddi olay bildirimi (md. 73). KVKK'ya göre veri sorumlusudur; bulut dil modeli sağlayıcısı **veri işleyendir**. |
+| **Uygulayıcı** | İşveren şirketler | Sistemi talimata uygun ve yalnızca destek olarak kullanmak, yetkin kişilerle gözetim sağlamak, kayıtları en az 6 ay saklamak (md. 26), adayları bilgilendirmek. |
 
 ## İnsan gözetimi nerede ve nasıl devreye giriyor?
 
-AB Yapay Zeka Yasası Madde 14 gereği insan gözetimi sonradan eklenen biçimsel bir onay kutusu değil, ürün akışının her kritik eşiğine yerleştirilmiş denetim mekanizmalarıdır:
-
-1. **Otomatik elemesiz önceliklendirme (E3 — Sıralama):** Sistem hiçbir adayı reddetmez. İlk 50 dışındaki adaylar “henüz incelenmedi” havuzunda tutulur; işveren dilediği zaman bu listeye geçip aday inceleyebilir. Eksik alanı olan adaylar belirsizlik uyarısıyla, eski özgeçmişler tazelik uyarısıyla işaretlenir.
-2. **Şeffaf faktör ve kaynak incelemesi (E4 — Neden bu skor?):** İşveren, skoru oluşturan faktör çubuklarını, skora bilinçli olarak girmeyen alanları (okul adı, yaş, cinsiyet, askerlik, tıklama geçmişi) ve skordan bağımsız üretilen 5 cümlelik özetin her cümlesi için kaynak doğrulama etiketini inceler.
-3. **Zorunlu gerekçeli insan kararı ve geçersiz kılma (E5 — Karar):** Görüşmeye çağırma, bekletme veya olumsuz kararını yalnızca insan (işveren/İK yetkilisi) verir. İşveren yapay zeka skoruna katılmadığında skoru **geçersiz kılma (override)** seçeneğini işaretleyip gerekçe yazarak kararını kayıt altına alır; karar anındaki skor ve gerekçe değiştirilemez günlükte saklanır.
-4. **Aday itirazı ve veri düzeltme mekanizması (E6 — Başvurum ve itiraz):** Aday, kararın bir insan tarafından verildiğini ve gerekçesini sade dille görür; isterse **yeniden insan incelemesi** talep edebilir veya **“Bilgim yanlış, düzeltmek istiyorum”** akışıyla eksik/hatalı ayrıştırılan verisinin düzeltilmesini isteyebilir. İtirazları inceleyen sorumlu rol (**R**) **İnsan Denetimi Sorumlusu**, sonuç ve yanıt süresinden hesap veren (**A**) **Ürün Müdürü (Model Sahibi)** olup yanıt süresi en fazla **5 iş günü (SLA ≤ 5 iş günü)** olarak tanımlanmıştır (B4, B5 ve B8 ile tutarlı).
-5. **Bağımsız izleme ve acil durdurma (E7 — İzleme paneli):** Ayrımcı etki oranı **0,80**'in altına düşerse inceleme başlar. Eşit fırsat farkı **0,10**'u aşarsa yapay zeka sıralaması, PII maskeleme sızıntısı yaşanırsa bulut API bağlantısı durdurulur (Bölüm 7 ve 8). Durdurma yetkisi (**A**), ürün takvim baskısından bağımsız olarak **Risk ve Uyum Sorumlusu**ndadır. Durdurma düğmesi prototipte yoktur, gerçek üründe izleme ekranında yer alacaktır.
+1. **Sıralama (E3):** Kimse reddedilmez. Eksik ve eski bilgiler uyarıyla işaretlenir; işveren “henüz incelenmedi” listesine her zaman geçebilir.
+2. **Neden bu skor? (E4):** İşveren skoru oluşturan faktörleri, skora girmeyen bilgileri ve her özet cümlesinin kayıtla uyuşup uyuşmadığını görür.
+3. **Karar (E5):** Kararı insan verir ve gerekçesini yazar; skora katılmıyorsa **geçersiz kılar**. Gerekçede yaş ya da cinsiyet gibi bir ifade geçerse sistem uyarır. Karar, gerekçe ve o anki skor değiştirilemez biçimde saklanır.
+4. **İtiraz ve düzeltme (E6):** Aday yeniden inceleme ya da bilgisinin düzeltilmesini ister. **İnsan Denetimi Sorumlusu** inceler (R), **Ürün Müdürü** hesap verir (A), yanıt en geç **5 iş gününde** çıkar. Onaylanan düzeltmeden sonra skor yeniden hesaplanır.
+5. **İzleme ve durdurma (E7):** Ayrımcı etki oranı 0,80'in altına düşerse inceleme başlar; eşit fırsat farkı 0,10'u aşarsa sıralama, maskeleme sızıntısı olursa bulut bağlantısı durdurulur. Durdurma yetkisi (A) **Risk ve Uyum Sorumlusu**ndadır (B5). Durdurma düğmesi prototipte yoktur.
 
 ## Neyi yapmayacağız ve neden?
 
-- **Otomatik aday eleme veya eşik altı otomatik ret yapmayacağız:** Yüksek riskli istihdam kararlarında insan incelemesi olmadan ret vermek AB Yapay Zeka Yasası Madde 14’e ve KVKK Madde 11’e aykırıdır; ayrıştırma veya veri eksikliği hatasını telafisiz hak kaybına dönüştürür.
-- **Ürünü “yapay zeka ile tarafsız işe alım” sloganıyla pazarlamayacağız:** Hiçbir puanlama veya dil modeli mutlak tarafsızlık garanti edemez; kanıtlanamayan bu iddia kullanıcıda sahte güven (otomasyon yanlılığı) ve düzenleyici risk doğurur.
-- **Video mülakat yüz analizi, duygu tanıma veya kişilik tahmini eklemeyeceğiz:** İş yerinde duygu tanıma AB Yapay Zeka Yasası Madde 5 kapsamında **kabul edilemez (yasaklı)** risk sınıfındadır; bilimsel geçerliliği olmayan özellikler sisteme alınmaz.
-- **İlk 50 dışındaki adayları “daha düşük uygunluk” etiketiyle göstermeyeceğiz:** Bu etiket işverende örtülü ret algısı yaratır; bunun yerine “henüz incelenmedi” havuzu kullanılır.
-- **Geçmiş 6 yıllık tıklamaları ve işverenlerin kendi ham verisini ilk sürümde modele sokmayacağız:** Geçmiş tıklamalar nesnel yetkinliği değil tarihsel önyargıları öğretir; işverenlerin doğrulanmamış ham verisi ise yanlılık ve KVKK amaç sınırı riski taşır.
+- **Otomatik ret yapmayacağız.** Bir okuma hatasını geri alınması zor bir hak kaybına çevirir; md. 14'e aykırıdır.
+- **“Yapay zeka ile tarafsız işe alım” sloganını kullanmayacağız.** Kanıtlanamaz ve kullanıcıda yanlış güven yaratır.
+- **Yüz analizi, duygu tanıma ya da kişilik tahmini eklemeyeceğiz.** İş yerinde duygu tanıma md. 5'e göre yasaktır.
 
 ## Varsayımlarımız
 
-- İşKöprüsü’nün öncelikli pazarı Türkiye olmakla birlikte, AB’de yerleşik işverenlerin veya AB’deki adayların platformu kullanma ihtimali ve küresel iyi uygulama standardı nedeniyle AB Yapay Zeka Yasası Ek III yükümlülükleri tasarım temeli olarak kabul edilmiştir.
-- Hukuki madde atıfları (AB Yapay Zeka Yasası, KVKK, 6701 sayılı Kanun) yönetişim tasarımı için yönlendirme amaçlıdır; canlıya geçiş öncesinde Kurum Hukuk Müşavirliği tarafından nihai hukuki uyum onayı alınacaktır.
-- İlk sürümde eğitilmiş bir makine öğrenmesi modeli yerine şeffaf sabit kurallı skorlama ve maskeli bulut dil modeli (özet) kullanılmaktadır; gelecekte eğitilmiş bir modele geçilirse risk değerlendirmesi, uygunluk değerlendirmesi ve temel haklar etki değerlendirmesi (md. 27) sıfırdan yenilenecektir.
-- Aday itiraz yanıt süresi (5 iş günü) ve rol dağılımı (R: İnsan Denetimi Sorumlusu, A: Ürün Müdürü; durdurma A: Risk ve Uyum Sorumlusu) tüm yönetişim bölümleri (B4, B5, B8) ve prototip ekranları (E5, E6, E7) arasında ortak karar olarak sabitlenmiştir.
+- Öncelikli pazar Türkiye'dir. AB'deki işveren ya da adayların da platformu kullanabileceğini varsayıp Ek III yükümlülüklerini temel aldık.
+- Madde atıfları tasarıma yön vermek içindir; canlıya geçmeden önce Hukuk birimi doğrular.
+- İlk sürümde eğitilmiş model yoktur. Eğitilmiş bir modele geçilirse risk değerlendirmesi ve temel haklar etki değerlendirmesi (md. 27) yenilenir.
